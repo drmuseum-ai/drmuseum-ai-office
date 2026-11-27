@@ -134,54 +134,34 @@
       padding: 3px 10px; border-radius: 999px; letter-spacing: 0.04em;
     }
 
-    /* Andy's Room Cloud Sky + Wood Floor */
+    /* Andy's Room 3D Set */
     .andy-stage {
       position: relative;
       width: 100%;
-      height: 360px;
-      background:
-        radial-gradient(circle at 18% 28%, #ffffff 0 38px, transparent 39px),
-        radial-gradient(circle at 23% 25%, #ffffff 0 46px, transparent 47px),
-        radial-gradient(circle at 29% 29%, #ffffff 0 34px, transparent 35px),
-        radial-gradient(circle at 72% 22%, #ffffff 0 42px, transparent 43px),
-        radial-gradient(circle at 78% 20%, #ffffff 0 52px, transparent 53px),
-        radial-gradient(circle at 84% 24%, #ffffff 0 38px, transparent 39px),
-        radial-gradient(circle at 50% 42%, #ffffff 0 32px, transparent 33px),
-        radial-gradient(circle at 55% 40%, #ffffff 0 40px, transparent 41px),
-        linear-gradient(180deg, #60a5fa 0%, #bae6fd 65%, #e8c39e 65%, #d4a373 100%);
+      height: 400px;
+      background: url('room-bg.jpg') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
-    .andy-stage.hall-stage { height: 420px; }
-
-    .wood-floor-lines {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 35%;
-      background-image: repeating-linear-gradient(0deg, transparent, transparent 22px, rgba(120, 53, 15, 0.14) 22px, rgba(120, 53, 15, 0.14) 24px);
-      pointer-events: none;
+    .andy-stage.hall-stage {
+      height: 450px;
+      background: url('hall-bg.jpg') center bottom / cover no-repeat;
     }
+
+    .wood-floor-lines { display: none; }
+    .hall-table-3d { display: none; }
 
     .hall-door-btn {
-      position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 15;
+      position: absolute; bottom: 14px; right: 16px; z-index: 15;
       background: linear-gradient(180deg, #22c55e, #15803d); color: #fff;
-      border: 2px solid #fff; border-radius: 999px; padding: 9px 20px;
+      border: 2px solid #fff; border-radius: 999px; padding: 9px 18px;
       font-size: 13px; font-weight: 900; cursor: pointer;
-      box-shadow: 0 6px 18px rgba(21, 128, 61, 0.35); white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(21, 128, 61, 0.45); white-space: nowrap;
     }
-    .hall-door-btn:hover { transform: translateX(-50%) scale(1.04); }
+    .hall-door-btn:hover { transform: scale(1.04); }
 
-    .hall-table-3d {
-      position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%);
-      width: 340px; max-width: 72%; height: 120px;
-      background: radial-gradient(ellipse at center, #ffffff 0%, #f1f5f9 75%, #cbd5e1 100%);
-      border: 4px solid #94a3b8; border-radius: 50%;
-      box-shadow: 0 14px 0 #64748b, 0 22px 30px rgba(15, 23, 42, 0.2);
-      display: grid; place-items: center; text-align: center;
-      font-size: 12.5px; font-weight: 800; color: #334155; padding: 12px;
-      z-index: 2;
-    }
-
-    /* Animated 3D Toy Character Sprites */
+    /* Animated 3D Toy Character Sprites (True Transparent Cutouts!) */
     .toy-actor {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -189,28 +169,32 @@
       cursor: pointer; z-index: 6;
       transition: filter 0.15s ease;
     }
-    .toy-actor:hover { z-index: 20; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.22)); }
-    .toy-actor.walking .toy-img { animation: toyWalk 0.45s infinite alternate ease-in-out; }
+    .toy-actor:hover { z-index: 20; }
+    .toy-actor.walking .toy-img { animation: toyWalk 0.42s infinite alternate ease-in-out; }
     @keyframes toyWalk {
       0% { transform: translateY(0) rotate(-3deg); }
-      100% { transform: translateY(-7px) rotate(3deg); }
+      100% { transform: translateY(-8px) rotate(3deg); }
     }
     .toy-speech {
       background: rgba(255, 255, 255, 0.96);
       border: 1.5px solid #cbd5e1; border-radius: 12px;
       padding: 3px 9px; font-size: 11px; font-weight: 800; color: var(--text);
-      white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.16);
       margin-bottom: 2px;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .toy-actor.speaking .toy-speech, .toy-actor.selected .toy-speech, .toy-actor:hover .toy-speech {
+      opacity: 1;
     }
     .toy-img {
-      width: 96px; height: 96px; object-fit: contain;
-      mix-blend-mode: multiply;
+      width: 108px; height: 108px; object-fit: contain;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
       pointer-events: none;
     }
     .toy-tag {
-      background: rgba(41, 37, 36, 0.88); color: #fff;
+      background: rgba(28, 25, 23, 0.88); color: #fff;
       font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
-      margin-top: -4px;
+      margin-top: -2px; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
     }
     .toy-actor.selected .toy-tag { background: #16a34a; box-shadow: 0 0 0 2px #fff; }
 
@@ -359,9 +343,9 @@
         <div class="kpi-sub">멜라토닌 1박스 · 약 1.5개월분</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">🚀 쿠팡 재고 & 현황</div>
-        <div class="kpi-val kpi-good">내일 10시 보고</div>
-        <div class="kpi-sub">@myujieomkupang4 피클 연동 대기</div>
+        <div class="kpi-label">🚀 쿠팡 로켓그로스 재고</div>
+        <div class="kpi-val kpi-good">55개 <span style="font-size:13px;color:var(--text-muted)">(+60개 입고중)</span></div>
+        <div class="kpi-sub">18,510원(특가 16,550원) · 12/3 이천4 도착</div>
       </div>
     </section>
 
@@ -553,9 +537,11 @@
 
     const defaultChecks = [
       { id: 'c1', title: '1점 리뷰 2건 맞춤 답글 수정 & 반품 2건 완료 처리', sub: '2026-11-27 완료', done: true },
-      { id: 'c2', title: '내일 10:00 어제 출고 건수·매출·쿠팡 재고·김민선님 오배송 상세 보고', sub: '에너지 절약 스케줄 가동 중', done: false },
-      { id: 'c3', title: '매일 13:00 닥터뮤지엄 스토어 일일 관리 (리뷰·베스트리뷰·Q&A 제안)', sub: '1일 1회 자동 실행', done: false },
-      { id: 'c4', title: '~12/16 N배송 담당자 이메일 확인 · ~12/21 SKU 공급원가 입력', sub: '파스토 12월 공지 숙제', done: false }
+      { id: 'c2', title: '내일 10:00 어제 출고·매출·쿠팡 번들문의(639107478)·김민선님 오배송 보고', sub: '스마트스토어 + 쿠팡 10:00 합동 보고', done: false },
+      { id: 'c3', title: '매일 09:00 쿠팡 로켓그로스 재고 점검 (50개 미만 시 60개 자동 출고)', sub: '현재 55개 + 11/30 파스토(YI01OO261130000133) 출고 예정', done: false },
+      { id: 'c4', title: '매일 13:00 닥터뮤지엄 스토어 일일 관리 (리뷰·베스트리뷰·Q&A 제안)', sub: '1일 1회 자동 실행', done: false },
+      { id: 'c5', title: '12/03 14:00 쿠팡 이천4 센터 60개 판매개시 전환 확인', sub: '입고 ID 1129736409834344450', done: false },
+      { id: 'c6', title: '~12/16 N배송 담당자 이메일 확인 · ~12/21 SKU 공급원가 입력', sub: '파스토 12월 공지 숙제', done: false }
     ];
 
     const defaultThreads = {
@@ -588,10 +574,18 @@
           <div class="toy-tag">${m.emoji} ${m.name}</div>
         `;
         stage.appendChild(el);
-        const startX = isHall ? m.seat[0] : 14 + i * 14.5;
-        const startY = isHall ? m.seat[1] : 78 + (i % 2) * 12;
-        return { m, el, x: startX, y: startY, tx: startX, ty: startY, wait: i * 20, lineIdx: 0 };
+        const startX = isHall ? m.seat[0] : 13 + i * 14.8;
+        const startY = isHall ? m.seat[1] : 76 + (i % 2) * 14;
+        return { m, el, x: startX, y: startY, tx: startX, ty: startY, wait: i * 22, lineIdx: 0 };
       });
+
+      let speakerTurn = 0;
+      setInterval(() => {
+        speakerTurn = (speakerTurn + 1) % actors.length;
+        actors.forEach((a, idx) => {
+          a.el.classList.toggle('speaking', idx === speakerTurn || idx === (speakerTurn + 3) % actors.length);
+        });
+      }, 2600);
 
       setInterval(() => {
         actors.forEach(a => {
@@ -601,7 +595,7 @@
             a.wait--;
             if (a.wait === 1) {
               a.tx = 12 + Math.random() * 76;
-              a.ty = isHall ? (58 + Math.random() * 34) : (68 + Math.random() * 26);
+              a.ty = isHall ? (68 + Math.random() * 25) : (72 + Math.random() * 22);
               a.lineIdx = (a.lineIdx + 1) % a.m.lines.length;
               a.el.querySelector('.toy-speech').textContent = a.m.lines[a.lineIdx];
             }
@@ -609,15 +603,18 @@
           const dx = a.tx - a.x, dy = a.ty - a.y;
           const dist = Math.hypot(dx, dy);
           if (dist > 0.6) {
-            a.x += (dx / dist) * 0.45;
-            a.y += (dy / dist) * 0.45;
+            a.x += (dx / dist) * 0.42;
+            a.y += (dy / dist) * 0.42;
             a.el.classList.add('walking');
           } else {
             a.el.classList.remove('walking');
-            if (a.wait === 0) a.wait = 45 + Math.floor(Math.random() * 70);
+            if (a.wait === 0) a.wait = 50 + Math.floor(Math.random() * 75);
           }
+          const scale = (0.84 + ((a.y - 68) / 30) * 0.24).toFixed(2);
           a.el.style.left = a.x + '%';
           a.el.style.top = a.y + '%';
+          a.el.style.zIndex = Math.round(a.y);
+          a.el.style.transform = `translate(-50%, -100%) scale(${scale})`;
         });
       }, 45);
     }
