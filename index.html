@@ -294,6 +294,12 @@
       .toy-img { width: 78px; height: 78px; }
       .andy-stage { height: 320px; }
     }
+    body.hall-only header.topbar,
+    body.hall-only .sync-bar,
+    body.hall-only .kpi-strip { display: none !important; }
+    body.hall-only main.container { padding-top: 14px; }
+    #view-hall .feed-list { max-height: 520px; }
+    #hallStageWrap.collapsed { display: none; }
   </style>
 </head>
 <body>
@@ -327,6 +333,15 @@
 
     <!-- Business Dashboard KPIs -->
     <section class="kpi-strip">
+      <div class="kpi-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, #FFFBEB, #FEF3C7); border-color: #F59E0B;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div class="kpi-label" style="color:#92400E;">🔍 네이버 쇼핑 순위 (광고 제외 · 키워드 '멜라토닌')</div>
+            <div class="kpi-val" style="color:#B45309;font-size:24px;">1페이지 4위 <span style="font-size:13px;font-weight:800;color:#78350F;">(2026-11-27 21:28 기준)</span></div>
+          </div>
+          <div class="kpi-sub" style="color:#78350F;font-weight:700;">⭐ 리뷰 4.83점(1,604건) · ❤️ 찜 1,001 · 16,900원 · ⏰ 매일 09:50 조회 → 10:00 자동 갱신</div>
+        </div>
+      </div>
       <div class="kpi-card">
         <div class="kpi-label">💰 전일(11/26) 확정 합산 매출</div>
         <div class="kpi-val kpi-good">467,040원</div>
@@ -394,7 +409,7 @@
               <button class="mention-chip" onclick="insertMention('@햄쿠팡대장 ', 'msgInputLobby')">@햄쿠팡대장</button>
               <button class="mention-chip" onclick="insertMention('@알린물류 ', 'msgInputLobby')">@알린물류</button>
               <button class="mention-chip" onclick="insertMention('@보핍CS ', 'msgInputLobby')">@보핍CS</button>
-            <button class="mention-chip" onclick="addMention('@포테이토맨총괄 ')">@포테이토맨총괄</button>
+            <button class="mention-chip" onclick="insertMention('@포테이토맨총괄 ', 'msgInputLobby')">@포테이토맨총괄</button>
             </div>
             <div class="composer-box">
               <div class="photo-preview-bar" id="previewBarLobby">
@@ -455,60 +470,63 @@
     <!-- ==================== VIEW 2: FULL GRAND CONFERENCE HALL ==================== -->
     <div id="view-hall" class="view-section">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-        <button class="btn-3d" onclick="goRoute('lobby')">← 피클 아지트 로비로 나가기</button>
-        <div style="font-size:13px;font-weight:800;color:var(--text-muted);">🏛️ 전용 대회의장 · 큰 테이블 주변을 토이 피클들이 걸어 다닙니다</div>
+        <button class="btn-3d" onclick="goRoute('lobby')">← 로비로 나가기</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:800;color:#15803D;background:#DCFCE7;padding:4px 10px;border-radius:999px;">🟢 실시간 자동 동기화 중</span>
+          <button class="btn-3d" id="hallStageToggleBtn" onclick="toggleHallStage()">🎭 3D 회의장 무대 펼치기</button>
+        </div>
       </div>
 
-      <section class="stage-card">
+      <section class="stage-card collapsed" id="hallStageWrap">
         <div class="bunting"></div>
         <div class="andy-stage hall-stage" id="hallStage">
           <div class="wood-floor-lines"></div>
-          <div class="hall-table-3d">🎙️ 오늘의 안건<br/>내일 10시 어제 출고·매출·쿠팡 상세 보고</div>
+          <div class="hall-table-3d">🎙️ 오늘의 안건<br/>내일 10시 어제 출고·매출·쿠팡·순위 상세 보고</div>
           <button class="hall-door-btn" style="top:auto;bottom:14px;left:auto;right:16px;transform:none;" id="gatherBtn" onclick="toggleGather()">🪑 테이블에 모두 착석시키기</button>
         </div>
+      </section>
 
-        <div class="hall-panel" style="border:none;border-top:2px solid var(--border);border-radius:0;box-shadow:none;">
-          <div class="two-col">
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div class="feed-list" id="feedListFull"></div>
-              <div class="mention-chips">
-                <button class="mention-chip all-chip" onclick="insertMention('@all ', 'msgInputFull')">@all 전체</button>
-                <button class="mention-chip" onclick="insertMention('@우디네이버대장 ', 'msgInputFull')">@우디네이버대장</button>
-                <button class="mention-chip" onclick="insertMention('@햄쿠팡대장 ', 'msgInputFull')">@햄쿠팡대장</button>
-                <button class="mention-chip" onclick="insertMention('@알린물류 ', 'msgInputFull')">@알린물류</button>
-                <button class="mention-chip" onclick="insertMention('@보핍CS ', 'msgInputFull')">@보핍CS</button>
-            <button class="mention-chip" onclick="addMention('@포테이토맨총괄 ')">@포테이토맨총괄</button>
+      <section class="hall-panel">
+        <div class="two-col">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="composer-box">
+              <div class="photo-preview-bar" id="previewBarFull">
+                <img id="previewImgFull" src="" alt="첨부 사진" />
+                <span style="font-size:12px;font-weight:700;flex:1;">사진이 첨부되었어요</span>
+                <button class="btn-3d" onclick="clearPhoto('Full')">삭제</button>
               </div>
-              <div class="composer-box">
-                <div class="photo-preview-bar" id="previewBarFull">
-                  <img id="previewImgFull" src="" alt="첨부 사진" />
-                  <span style="font-size:12px;font-weight:700;flex:1;">사진이 첨부되었어요</span>
-                  <button class="btn-3d" onclick="clearPhoto('Full')">삭제</button>
-                </div>
-                <div class="composer-row">
-                  <select id="msgAuthorFull" onchange="setAuthor(this.value)">
+              <div class="composer-row">
+                <select id="msgAuthorFull" onchange="setAuthor(this.value)">
                   <option value="👑 뮤지엄 대장님">👑 뮤지엄 대장님</option>
                   <option value="🐷 햄 쿠팡대장">🐷 햄 쿠팡대장</option>
                   <option value="🥔 포테이토맨총괄">🥔 포테이토맨총괄</option>
                   <option value="🤠 우디 네이버대장">🤠 우디 네이버대장</option>
-                  </select>
-                  <select id="msgTagFull">
-                    <option value="memo">📌 @all 전체지시</option>
-                    <option value="urgent">🔥 5분내 처리</option>
-                    <option value="next">🌙 다음 출근때</option>
-                    <option value="done">✅ 보고</option>
-                  </select>
-                  <input id="msgInputFull" type="text" placeholder="대회의장에 지시 또는 📷 사진을 올리세요..." onkeydown="if(event.key==='Enter') addHallMessage('Full')" />
-                  <input id="fileInputFull" type="file" accept="image/*" style="display:none" onchange="handlePhoto(event, 'Full')" />
-                  <button class="btn-3d" onclick="document.getElementById('fileInputFull').click()">📷</button>
-                  <button class="btn-3d btn-blue" onclick="addHallMessage('Full')">전송</button>
-                </div>
+                </select>
+                <select id="msgTagFull">
+                  <option value="memo">📌 @all 전체지시</option>
+                  <option value="urgent">🔥 5분내 처리</option>
+                  <option value="next">🌙 다음 출근때</option>
+                  <option value="done">✅ 보고</option>
+                </select>
+                <input id="msgInputFull" type="text" placeholder="대회의장에 지시 또는 📷 사진을 올리세요..." onkeydown="if(event.key==='Enter') addHallMessage('Full')" />
+                <input id="fileInputFull" type="file" accept="image/*" style="display:none" onchange="handlePhoto(event, 'Full')" />
+                <button class="btn-3d" onclick="document.getElementById('fileInputFull').click()">📷</button>
+                <button class="btn-3d btn-blue" onclick="addHallMessage('Full')">전송</button>
               </div>
             </div>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <h4 style="font-size:14px;font-weight:900;">📋 회의 결정사항 & 자동 스케줄</h4>
-              <div id="checklistFull" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div class="mention-chips">
+              <button class="mention-chip all-chip" onclick="insertMention('@all ', 'msgInputFull')">@all 전체</button>
+              <button class="mention-chip" onclick="insertMention('@우디네이버대장 ', 'msgInputFull')">@우디네이버대장</button>
+              <button class="mention-chip" onclick="insertMention('@햄쿠팡대장 ', 'msgInputFull')">@햄쿠팡대장</button>
+              <button class="mention-chip" onclick="insertMention('@알린물류 ', 'msgInputFull')">@알린물류</button>
+              <button class="mention-chip" onclick="insertMention('@보핍CS ', 'msgInputFull')">@보핍CS</button>
+              <button class="mention-chip" onclick="insertMention('@포테이토맨총괄 ', 'msgInputFull')">@포테이토맨총괄</button>
             </div>
+            <div class="feed-list" id="feedListFull"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <h4 style="font-size:14px;font-weight:900;">📋 회의 결정사항 & 자동 스케줄</h4>
+            <div id="checklistFull" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
         </div>
       </section>
@@ -655,7 +673,13 @@
         `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${nowHM()} (공용 채널 동기화 완료)`;
     }
 
+    function toggleHallStage() {
+      const w = document.getElementById('hallStageWrap');
+      w.classList.toggle('collapsed');
+      document.getElementById('hallStageToggleBtn').textContent = w.classList.contains('collapsed') ? '🎭 3D 회의장 무대 펼치기' : '🎭 3D 회의장 무대 접기';
+    }
     function goRoute(route) {
+      document.body.classList.toggle('hall-only', route === 'hall');
       document.getElementById('view-lobby').classList.toggle('active', route === 'lobby');
       document.getElementById('view-hall').classList.toggle('active', route === 'hall');
       location.hash = route === 'hall' ? '#hall' : '';
@@ -874,8 +898,29 @@
     renderFeed();
     renderChecks();
     renderMemberChips();
+    function appendSharedEvent(ev) {
+      try {
+        if (!ev || ev.event !== 'message' || !ev.message) return;
+        const p = JSON.parse(ev.message);
+        const dt = new Date(ev.time * 1000);
+        const hhmm = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
+        const sender = p.sender || '👑 뮤지엄 대장님';
+        const text = p.text || '';
+        const seenId = feed.some(x => x.ntfyId === ev.id);
+        const seenText = feed.some(x => (x.author || '') + '|' + (x.text || '') === sender + '|' + text);
+        if (!seenId && !seenText) {
+          feed.unshift({ id: ev.id, ntfyId: ev.id, tag: p.tag || 'memo', author: sender, time: hhmm, text, photo: '' });
+          localStorage.setItem('dm_feed_v2', JSON.stringify(feed));
+          renderFeed();
+        }
+      } catch(e) {}
+    }
+    try {
+      const es = new EventSource(SHARED_TOPIC + '/sse?since=24h');
+      es.onmessage = (e) => { try { appendSharedEvent(JSON.parse(e.data)); } catch(_) {} };
+    } catch(e) {}
     syncSharedFeed();
-    setInterval(syncSharedFeed, 10000);
+    setInterval(syncSharedFeed, 15000);
   </script>
 </body>
 </html>
