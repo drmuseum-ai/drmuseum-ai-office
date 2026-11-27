@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧸 닥터뮤지엄 3D AI 오피스 · 토이 대회의장</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #fdf8f0;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e5e7eb;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #16a34a;
+      --primary-soft: #dcfce7;
+      --accent: #2563eb;
+      --warn: #d97706;
+      --urgent: #dc2626;
+      --urgent-soft: #fee2e2;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 14px 36px rgba(15, 23, 42, 0.1);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1380px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff; display: grid; place-items: center;
+      font-size: 22px; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 12px; color: var(--text-muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill-live {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--primary-soft); color: #166534; font-size: 12px; font-weight: 700;
+    }
+    .dot-pulse {
+      width: 8px; height: 8px; border-radius: 50%; background: #16a34a;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.5; } }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 14px; border-radius: 11px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: var(--surface-soft); transform: translateY(-1px); }
+    .btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .btn-green { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-green:hover { background: #15803d; }
+
+    .container { max-width: 1380px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+    .view-section { display: none; flex-direction: column; gap: 20px; }
+    .view-section.active { display: flex; }
+
+    .kpi-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+    .kpi-val { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .kpi-warn { color: var(--warn); }
+    .kpi-good { color: var(--primary); }
+
+    /* 3D Stage Container */
+    .stage-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 26px; box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .stage-header {
+      padding: 16px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: linear-gradient(90deg, #fffbeb, #ffffff);
+    }
+    .stage-header h2 { font-size: 18px; font-weight: 800; }
+
+    .scene-wrap {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #fef3c7 100%);
+      overflow: hidden;
+    }
+    .scene-wrap.hall-tall { height: 540px; }
+    .scene-wrap canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+
+    /* Floating HTML Speech Bubbles projected from 3D coordinates */
+    .overlay-layer {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .toy-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      pointer-events: auto; cursor: pointer;
+    }
+    .toy-bubble {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 11.5px; font-weight: 700; color: var(--text);
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    .toy-name {
+      background: rgba(15, 23, 42, 0.85); color: #fff;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700;
+    }
+    .toy-label.selected .toy-name { background: #16a34a; }
+
+    .door-cta-float {
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 12; pointer-events: auto;
+      background: linear-gradient(135deg, #0f172a, #14532d);
+      color: #fff; border: 2px solid #4ade80;
+      padding: 12px 24px; border-radius: 999px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+      transition: transform 0.15s ease;
+    }
+    .door-cta-float:hover { transform: translateX(-50%) scale(1.04); }
+
+    .hall-banner {
+      position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9); color: #fff;
+      padding: 8px 20px; border-radius: 999px;
+      font-size: 13px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+      white-space: nowrap; z-index: 15;
+    }
+    .hall-controls {
+      position: absolute; bottom: 14px; right: 16px; z-index: 16; display: flex; gap: 8px;
+    }
+
+    .hall-body { display: grid; grid-template-columns: 1.55fr 1fr; border-top: 1px solid var(--border); }
+    .hall-feed {
+      padding: 20px 24px; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--surface-soft);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      color: var(--text-muted); cursor: pointer;
+    }
+    .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .feed-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+    .feed-item {
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+      background: var(--surface); display: flex; flex-direction: column; gap: 6px;
+    }
+    .feed-item.all-memo { background: #fefce8; border-color: #fde047; }
+    .feed-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; gap: 8px; }
+    .feed-author { font-weight: 800; }
+    .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .tag-urgent { background: var(--urgent-soft); color: var(--urgent); }
+    .tag-next { background: var(--purple-soft); color: var(--purple); }
+    .tag-done { background: var(--primary-soft); color: #166534; }
+    .tag-all { background: #fef08a; color: #854d0e; }
+    .feed-text { font-size: 13.5px; white-space: pre-line; }
+
+    .composer {
+      display: flex; flex-direction: column; gap: 8px;
+      background: var(--surface-soft); padding: 12px; border-radius: 14px; border: 1px solid var(--border);
+    }
+    .composer-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .composer input, .composer select {
+      border: 1px solid var(--border); background: #fff; border-radius: 10px;
+      padding: 9px 12px; font-size: 13px; font-family: inherit;
+    }
+    .composer input { flex: 1; min-width: 180px; }
+
+    .hall-checklist { padding: 20px 24px; background: var(--surface-soft); display: flex; flex-direction: column; gap: 12px; }
+    .check-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 13px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+    }
+    .check-item input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--primary); }
+    .check-item.done-row { opacity: 0.6; text-decoration: line-through; }
+    .check-title { font-size: 13px; font-weight: 700; }
+    .check-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .bottom-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .panel h3 { font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; }
+    .member-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .member-chip {
+      border: 1px solid var(--border); background: var(--surface-soft);
+      border-radius: 12px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .member-chip.active { background: var(--primary-soft); border-color: #86efac; color: #166534; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: none; place-items: center; z-index: 60; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: #fff; border-radius: 20px; max-width: 540px; width: 100%;
+      padding: 22px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .code-box {
+      background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 12px;
+      font-size: 12px; white-space: pre-wrap; font-family: ui-monospace, monospace;
+      max-height: 240px; overflow-y: auto;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hall-body, .bottom-grid { grid-template-columns: 1fr; }
+      .hall-feed { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 680px) {
+      .scene-wrap { height: 360px; }
+      .scene-wrap.hall-tall { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="goRoute('lobby')">
+        <div class="brand-badge">🧸</div>
+        <div>
+          <h1>🧸 닥터뮤지엄 3D AI 오피스</h1>
+          <p>ANDY'S ROOM × DR. MUSEUM · @myujieomkupang4 연합</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill-live"><span class="dot-pulse"></span> 3D 토이 가동 중</span>
+        <button class="btn btn-green" onclick="goRoute('hall')">🏛️ 대회의장 입장</button>
+        <button class="btn" onclick="openInviteModal()">🔑 멤버 접속 안내</button>
+        <button class="btn btn-primary" onclick="exportState()">💾 현황 저장</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: 3D 오피스 로비 ==================== -->
+    <div id="view-lobby" class="view-section active">
+      <section class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">📦 오늘 N배송 발송대기</div>
+          <div class="kpi-val">4건 <span style="font-size:13px;font-weight:600;color:#64748b">(9박스)</span></div>
+          <div class="kpi-sub">파스토 출고작업중 · 마감 11/28 04:00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">🔗 파스토 ↔ 스토어 연동</div>
+          <div class="kpi-val kpi-good">정상 (미연동 0)</div>
+          <div class="kpi-sub">출고지시 9개 정확히 일치</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">💊 멜라토닌 가용 재고</div>
+          <div class="kpi-val kpi-warn">418개</div>
+          <div class="kpi-sub">유통기한 2028-01-20 · 약 1.5개월분</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">💬 클레임 · 미답변 · 페널티</div>
+          <div class="kpi-val kpi-good">0 / 0 / 0</div>
+          <div class="kpi-sub">1점 리뷰 2건 맞춤 답글 완료</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">💰 오늘 정산 지급액</div>
+          <div class="kpi-val">468,929원</div>
+          <div class="kpi-sub">지급보류 0원 · 빅파워 등급</div>
+        </div>
+      </section>
+
+      <section class="stage-card">
+        <div class="stage-header">
+          <div>
+            <h2>🤠 3D 토이스토리 오피스 로비 (ANDY'S ROOM)</h2>
+            <div style="font-size:12.5px;color:var(--text-muted)">3D 장난감 캐릭터들이 방 안을 실제로 걸어 다녀요 · 위 <b>대회의장 입장</b>을 누르면 3D 대회의장 페이지로 들어갑니다!</div>
+          </div>
+          <button class="btn btn-green" onclick="goRoute('hall')">🚪 대회의장 들어가기 →</button>
+        </div>
+
+        <div class="scene-wrap" id="lobbySceneWrap">
+          <button class="door-cta-float" onclick="goRoute('hall')">🏛️ 중앙 대회의장 문 열고 들어가기 →</button>
+          <div class="overlay-layer" id="lobbyOverlay"></div>
+        </div>
+      </section>
+
+      <section class="bottom-grid">
+        <div class="panel">
+          <h3>
+            <span>🎯 개별 지휘실 · 멤버별 지시/보고</span>
+            <span id="selectedMemberBadge" class="tag tag-done">🤠 우디 피클 (메인 비서)</span>
+          </h3>
+          <div class="member-chips" id="memberChips"></div>
+          <div class="feed-list" id="memberThread" style="max-height:240px;"></div>
+          <div class="composer">
+            <div class="composer-row">
+              <input id="directInput" type="text" placeholder="선택한 3D 멤버에게 개별 지시 남기기..." onkeydown="if(event.key==='Enter') addDirectMessage()" />
+              <button class="btn btn-primary" onclick="addDirectMessage()">지시 보내기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>🤝 협업 & 자동 스케줄</h3>
+          <div class="feed-item">
+            <div class="feed-meta">
+              <span class="feed-author">👥 참여 대장님 & 3D 피클</span>
+              <span class="tag tag-done">연결됨</span>
+            </div>
+            <div class="feed-text">• <b>@myujieom5 (뮤지엄님)</b> · 우디 피클
+• <b>@myujieomkupang4 (뮤지엄쿠팡님)</b> · 버즈 쿠팡 피클</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-meta">
+              <span class="feed-author">⏰ 등록된 자동 루틴</span>
+              <span class="tag tag-next">가동 중</span>
+            </div>
+            <div class="feed-text">• <b>내일 10:00</b>: 김민선님 오배송(INQ261127000206) + 오늘 4건 송장 확인
+• <b>매일 13:00</b>: 닥터뮤지엄 스토어 일일 관리 (리뷰·베스트리뷰·Q&A 제안)</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-meta">
+              <span class="feed-author">⚡ 에너지 절약 수칙</span>
+              <span class="tag tag-all">기본 적용</span>
+            </div>
+            <div class="feed-text">불필요한 반복 접속 없이 정해진 스케줄 또는 대장님 호출 시에만 1회 동기화합니다.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: 3D 전용 대회의장 페이지 ==================== -->
+    <div id="view-hall" class="view-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <button class="btn" onclick="goRoute('lobby')">← 3D 오피스 로비로 나가기</button>
+        <div style="font-size:13px;color:var(--text-muted);font-weight:700;">
+          🏛️ 3D 중앙 대회의장 · 대형 회의 테이블 주변을 3D 장난감 피클들이 걸어 다닙니다
+        </div>
+      </div>
+
+      <section class="stage-card">
+        <div class="scene-wrap hall-tall" id="hallSceneWrap">
+          <div class="hall-banner">🎙️ 현재 안건: N배송 4건 야간 출고 확인 · 김민선님 오배송 추적 · 12월 재입고 & 공급원가</div>
+          <div class="overlay-layer" id="hallOverlay"></div>
+          <div class="hall-controls">
+            <button class="btn" id="gatherBtn" onclick="toggleGather()">🪑 3D 테이블에 모두 착석시키기</button>
+          </div>
+        </div>
+
+        <div class="hall-body">
+          <div class="hall-feed">
+            <div class="filter-tabs">
+              <button class="tab-btn active" onclick="setFilter('all', this)">전체</button>
+              <button class="tab-btn" onclick="setFilter('urgent', this)">🔥 5분내 처리</button>
+              <button class="tab-btn" onclick="setFilter('next', this)">🌙 다음 출근때</button>
+              <button class="tab-btn" onclick="setFilter('memo', this)">📌 @all 전체지시</button>
+            </div>
+
+            <div class="feed-list" id="feedList"></div>
+
+            <div class="composer">
+              <div class="composer-row">
+                <select id="msgTag">
+                  <option value="memo">📌 @all 전체지시</option>
+                  <option value="urgent">🔥 5분내 처리</option>
+                  <option value="next">🌙 다음 출근때</option>
+                  <option value="done">✅ 보고</option>
+                </select>
+                <input id="msgInput" type="text" placeholder="대회의장에 @all 전체 지시 또는 안건을 남기세요..." onkeydown="if(event.key==='Enter') addHallMessage()" />
+                <button class="btn btn-green" onclick="addHallMessage()">전송</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hall-checklist">
+            <h3 style="font-size:15px;font-weight:800;">📋 회의 결정사항 & 자동 스케줄</h3>
+            <div id="checklist"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="inviteModal" onclick="if(event.target===this) closeInviteModal()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:17px;font-weight:800;">🔑 멤버별 접속 안내 (피클 공유용)</h3>
+        <button class="btn" onclick="closeInviteModal()">닫기</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);">
+        뮤지엄쿠팡님(@myujieomkupang4) 피클에게 아래 안내문을 그대로 보내면 같은 3D 대회의장을 함께 볼 수 있어요.
+      </p>
+      <div class="code-box" id="inviteText"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-green" onclick="copyInvite()">📋 안내문 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const members = [
+      { id: 'main', emoji: '🤠', name: '우디 피클', role: '메인 비서', bodyColor: 0xf59e0b, accentColor: 0x2563eb, hat: 'cowboy', lines: ['1점 리뷰 2건 수정 끝!', '파스토 연동 정상!', '내일 10시도 챙길게요'], seat: [-3.2, -2.5] },
+      { id: 'kupang', emoji: '🚀', name: '버즈 쿠팡', role: '@myujieomkupang4', bodyColor: 0x22c55e, accentColor: 0x7c3aed, hat: 'visor', lines: ['파스토 아이디 받았어요!', '무한한 공간 저 너머로!', '공지 같이 체크해요'], seat: [3.2, -2.5] },
+      { id: 'fassto', emoji: '👽', name: '알린 물류', role: '파스토/재고', bodyColor: 0x10b981, accentColor: 0x1d4ed8, hat: 'antenna', lines: ['출고작업중 4건!', '가용재고 418개 체크', '수거신청 11건 대기'], seat: [-4.6, 0.2] },
+      { id: 'cs', emoji: '🎀', name: '보핍 CS', role: '리뷰/Q&A', bodyColor: 0xec4899, accentColor: 0xfef08a, hat: 'bow', lines: ['답글 1,653건 끝!', '베스트 728건 완료', '미답변 0건 유지!'], seat: [4.6, 0.2] },
+      { id: 'boss1', emoji: '👑', name: '뮤지엄 대장님', role: '@myujieom5', bodyColor: 0x0f172a, accentColor: 0xfacc15, hat: 'crown', lines: ['3D 토이스토리 최고다!', '대회의장 크게 가자!', '재입고도 챙기자'], seat: [-2.8, 2.8] },
+      { id: 'boss2', emoji: '🧸', name: '쿠팡 대장님', role: '@myujieomkupang4', bodyColor: 0xb45309, accentColor: 0x38bdf8, hat: 'bear', lines: ['협업 화이팅!', '물류 같이 봐요', '안건 공유 좋아요'], seat: [2.8, 2.8] }
+    ];
+
+    const defaultFeed = [
+      { id: 1, tag: 'memo', author: '👑 뮤지엄 대장님 (@all)', time: '19:15', text: '@all 토이스토리 3D 캐릭터들이 살아 움직이는 우리만의 AI 오피스 대회의장 오픈!' },
+      { id: 2, tag: 'done', author: '🤠 우디 피클 (메인 비서)', time: '18:50', text: '파스토 11/30까지 전체 조회 완료! 발송대기 4건(정광제·김민선·우수아·신현기) 모두 파스토 출고작업중으로 정상 연동 확인됐습니다.' },
+      { id: 3, tag: 'done', author: '🎀 보핍 CS', time: '18:47', text: '1점 리뷰 2건(zp****, rose*****) 맞춤 사과 답글 수정 등록 및 재조회 검증까지 마쳤습니다.' },
+      { id: 4, tag: 'urgent', author: '👽 알린 물류', time: '18:50', text: '오늘 N배송 4건(9박스) 발송마감이 내일 11/28 04:00입니다. 밤사이 송장 자동등록 여부를 내일 오전 10시 점검 때 같이 확인할게요.' },
+      { id: 5, tag: 'next', author: '🤠 우디 피클 (메인 비서)', time: '18:50', text: '12/16 N배송 담당자 이메일 확인, 12/21 정기 재고조사 SKU 공급원가 입력 일정 등록해 두겠습니다.' }
+    ];
+
+    const defaultChecks = [
+      { id: 'c1', title: '1점 리뷰 2건 맞춤 답글 수정', sub: '2026-11-27 18:47 완료', done: true },
+      { id: 'c2', title: '반품 2건(유명희·유현승) 완료 처리', sub: '2026-11-27 17:30 완료', done: true },
+      { id: 'c3', title: '내일 10:00 김민선님 오배송(INQ261127000206) & 오늘 4건 송장 확인', sub: '자동 스케줄 대기 중', done: false },
+      { id: 'c4', title: '~12/16 N배송 담당자 이메일 확인 · ~12/21 SKU 공급원가 입력', sub: '미입력 시 재고조사 보상금 0원', done: false },
+      { id: 'c5', title: '멜라토닌 재입고 계획 수립 (현재 418개 ≈ 1.5개월분)', sub: '파스토 출고가능 재고 기준', done: false }
+    ];
+
+    const defaultThreads = {
+      main: [{ author: '🤠 우디 피클', time: '19:15', text: '토이스토리 3D 장난감 피규어 스타일로 전부 변신했어요!' }],
+      kupang: [{ author: '🚀 버즈 쿠팡', time: '17:26', text: '파스토 아이디(drmuseumm@naver.com) 전달받아 확인했습니다!' }],
+      fassto: [{ author: '👽 알린 물류', time: '18:50', text: '가용재고 418개(유통기한 2028-01-20), 수거신청 11건 배차 대기 중입니다.' }],
+      cs: [{ author: '🎀 보핍 CS', time: '18:47', text: '미답변 리뷰 0건, 베스트리뷰 728건 선정 완료 상태입니다.' }],
+      boss1: [{ author: '👑 뮤지엄 대장님', time: '19:15', text: '토이스토리처럼 3D 캐릭터로!' }],
+      boss2: [{ author: '🧸 쿠팡 대장님', time: '17:25', text: '뮤지엄님 피클과 같이 오피스 보면서 협업 예정입니다.' }]
+    };
+
+    let currentFilter = 'all';
+    let selectedMember = 'main';
+    let gatherMode = false;
+    let feed = JSON.parse(localStorage.getItem('dm_feed') || 'null') || defaultFeed;
+    let checks = JSON.parse(localStorage.getItem('dm_checks') || 'null') || defaultChecks;
+    let threads = JSON.parse(localStorage.getItem('dm_threads') || 'null') || defaultThreads;
+
+    // Build a cute glossy Toy Story-style 3D figure in Three.js
+    function createToyFigure(m) {
+      const group = new THREE.Group();
+
+      const bodyMat = new THREE.MeshStandardMaterial({ color: m.bodyColor, roughness: 0.25, metalness: 0.1 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: m.accentColor, roughness: 0.3, metalness: 0.15 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: m.id === 'fassto' ? 0x4ade80 : 0xfde68a, roughness: 0.35 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
+
+      // Legs
+      const legGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.45, 16);
+      const legL = new THREE.Mesh(legGeo, accentMat); legL.position.set(-0.2, 0.22, 0); legL.castShadow = true;
+      const legR = new THREE.Mesh(legGeo, accentMat); legR.position.set(0.2, 0.22, 0); legR.castShadow = true;
+      group.add(legL, legR);
+
+      // Torso (glossy toy body)
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.72, 20), bodyMat);
+      torso.position.y = 0.78; torso.castShadow = true;
+      group.add(torso);
+
+      // Arms
+      const armGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.5, 14);
+      const armL = new THREE.Mesh(armGeo, bodyMat); armL.position.set(-0.5, 0.8, 0); armL.rotation.z = 0.35; armL.castShadow = true;
+      const armR = new THREE.Mesh(armGeo, bodyMat); armR.position.set(0.5, 0.8, 0); armR.rotation.z = -0.35; armR.castShadow = true;
+      group.add(armL, armR);
+
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), skinMat);
+      head.position.y = 1.45; head.castShadow = true;
+      group.add(head);
+
+      // Eyes
+      const eyeGeo = new THREE.SphereGeometry(0.055, 12, 12);
+      const eyeL = new THREE.Mesh(eyeGeo, darkMat); eyeL.position.set(-0.14, 1.5, 0.37);
+      const eyeR = new THREE.Mesh(eyeGeo, darkMat); eyeR.position.set(0.14, 1.5, 0.37);
+      group.add(eyeL, eyeR);
+
+      // Toy Accessories
+      if (m.hat === 'cowboy') {
+        const hatMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.4 });
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.06, 24), hatMat);
+        brim.position.y = 1.82;
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.32, 20), hatMat);
+        crown.position.y = 1.98;
+        group.add(brim, crown);
+      } else if (m.hat === 'visor') {
+        const visor = new THREE.Mesh(
+          new THREE.SphereGeometry(0.5, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.55),
+          new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.45, roughness: 0.1 })
+        );
+        visor.position.y = 1.46;
+        group.add(visor);
+      } else if (m.hat === 'antenna') {
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 10), skinMat);
+        stem.position.y = 1.98;
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), skinMat);
+        tip.position.y = 2.16;
+        group.add(stem, tip);
+      } else if (m.hat === 'crown') {
+        const crown = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.34, 6), accentMat);
+        crown.position.y = 1.98;
+        group.add(crown);
+      } else if (m.hat === 'bow') {
+        const bow = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.14), bodyMat);
+        bow.position.y = 1.88;
+        group.add(bow);
+      } else if (m.hat === 'bear') {
+        const earGeo = new THREE.SphereGeometry(0.14, 14, 14);
+        const eL = new THREE.Mesh(earGeo, bodyMat); eL.position.set(-0.32, 1.8, 0);
+        const eR = new THREE.Mesh(earGeo, bodyMat); eR.position.set(0.32, 1.8, 0);
+        group.add(eL, eR);
+      }
+
+      group.userData = { legL, legR, armL, armR };
+      return group;
+    }
+
+    function setup3DWorld(wrapId, overlayId, isHall) {
+      const wrap = document.getElementById(wrapId);
+      const overlay = document.getElementById(overlayId);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(isHall ? 0xeef2ff : 0xfef3c7);
+
+      const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+      camera.position.set(0, isHall ? 9.5 : 8.2, isHall ? 11.5 : 10.5);
+      camera.lookAt(0, 0.5, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      wrap.insertBefore(renderer.domElement, wrap.firstChild);
+
+      // Andy's Room Warm Lighting
+      const hemi = new THREE.HemisphereLight(0xffffff, 0xfde68a, 0.85);
+      scene.add(hemi);
+      const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+      dir.position.set(6, 12, 8);
+      dir.castShadow = true;
+      dir.shadow.mapSize.set(1024, 1024);
+      scene.add(dir);
+
+      // Wooden Toy Floor
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 18),
+        new THREE.MeshStandardMaterial({ color: isHall ? 0xf1f5f9 : 0xfde68a, roughness: 0.75 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const grid = new THREE.GridHelper(24, 24, 0xcbd5e1, 0xe2e8f0);
+      grid.position.y = 0.01;
+      scene.add(grid);
+
+      if (isHall) {
+        // Giant 3D Oval Conference Table
+        const tableTop = new THREE.Mesh(
+          new THREE.CylinderGeometry(3.2, 3.2, 0.22, 40),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 })
+        );
+        tableTop.scale.set(1.3, 1, 0.82);
+        tableTop.position.y = 0.95;
+        tableTop.castShadow = true;
+        tableTop.receiveShadow = true;
+        scene.add(tableTop);
+
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.1, 1.4, 0.9, 24),
+          new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 })
+        );
+        base.position.y = 0.45;
+        scene.add(base);
+      } else {
+        // Toy Blocks & Conference Arch Door at Back
+        const arch = new THREE.Mesh(
+          new THREE.BoxGeometry(4.2, 2.6, 0.4),
+          new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.35 })
+        );
+        arch.position.set(0, 1.3, -4.6);
+        arch.castShadow = true;
+        scene.add(arch);
+      }
+
+      // Create 3D Toy Actors + HTML Floating Labels
+      const actors = members.map((m, i) => {
+        const mesh = createToyFigure(m);
+        const startX = isHall ? m.seat[0] : (i - 2.5) * 1.9;
+        const startZ = isHall ? m.seat[1] : 1.5 + (i % 2) * 1.4;
+        mesh.position.set(startX, 0, startZ);
+        scene.add(mesh);
+
+        const label = document.createElement('div');
+        label.className = `toy-label ${selectedMember === m.id ? 'selected' : ''}`;
+        label.dataset.id = m.id;
+        label.onclick = () => selectMember(m.id);
+        label.innerHTML = `<div class="toy-bubble">${m.lines[0]}</div><div class="toy-name">${m.emoji} ${m.name}</div>`;
+        overlay.appendChild(label);
+
+        return {
+          m, mesh, label,
+          tx: startX, tz: startZ,
+          wait: i * 25, lineIdx: 0, phase: i
+        };
+      });
+
+      window.addEventListener('resize', () => {
+        if (!wrap.clientWidth || !wrap.clientHeight) return;
+        camera.aspect = wrap.clientWidth / wrap.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const isActive = isHall
+          ? document.getElementById('view-hall').classList.contains('active')
+          : document.getElementById('view-lobby').classList.contains('active');
+        if (!isActive) return;
+
+        actors.forEach(a => {
+          if (isHall && gatherMode) {
+            a.tx = a.m.seat[0];
+            a.tz = a.m.seat[1];
+          } else if (a.wait > 0) {
+            a.wait--;
+            a.mesh.position.y = Math.abs(Math.sin(Date.now() * 0.003 + a.phase)) * 0.05;
+            if (a.wait === 1) {
+              if (isHall) {
+                const angle = Math.random() * Math.PI * 2;
+                a.tx = Math.cos(angle) * 4.8;
+                a.tz = Math.sin(angle) * 3.3;
+              } else {
+                a.tx = (Math.random() - 0.5) * 9.5;
+                a.tz = -2 + Math.random() * 5.2;
+              }
+              a.lineIdx = (a.lineIdx + 1) % a.m.lines.length;
+              a.label.querySelector('.toy-bubble').textContent = a.m.lines[a.lineIdx];
+            }
+          }
+
+          const dx = a.tx - a.mesh.position.x;
+          const dz = a.tz - a.mesh.position.z;
+          const dist = Math.hypot(dx, dz);
+
+          if (dist > 0.12) {
+            const speed = 0.035;
+            a.mesh.position.x += (dx / dist) * speed;
+            a.mesh.position.z += (dz / dist) * speed;
+            a.mesh.rotation.y = Math.atan2(dx, dz);
+
+            a.phase += 0.22;
+            a.mesh.position.y = Math.abs(Math.sin(a.phase)) * 0.16;
+            a.mesh.userData.legL.rotation.x = Math.sin(a.phase) * 0.5;
+            a.mesh.userData.legR.rotation.x = -Math.sin(a.phase) * 0.5;
+          } else {
+            a.mesh.userData.legL.rotation.x = 0;
+            a.mesh.userData.legR.rotation.x = 0;
+            if (a.wait === 0) a.wait = 60 + Math.floor(Math.random() * 90);
+          }
+
+          // Project 3D head to 2D overlay
+          const pos = new THREE.Vector3(a.mesh.position.x, a.mesh.position.y + 2.35, a.mesh.position.z);
+          pos.project(camera);
+          const x = (pos.x * 0.5 + 0.5) * wrap.clientWidth;
+          const y = (-pos.y * 0.5 + 0.5) * wrap.clientHeight;
+          a.label.style.left = x + 'px';
+          a.label.style.top = y + 'px';
+        });
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function toggleGather() {
+      gatherMode = !gatherMode;
+      document.getElementById('gatherBtn').textContent = gatherMode
+        ? '🚶 자유롭게 돌아다니기'
+        : '🪑 3D 테이블에 모두 착석시키기';
+    }
+
+    function goRoute(route) {
+      document.getElementById('view-lobby').classList.toggle('active', route === 'lobby');
+      document.getElementById('view-hall').classList.toggle('active', route === 'hall');
+      location.hash = route === 'hall' ? '#hall' : '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.dispatchEvent(new Event('resize'));
+    }
+
+    function renderFeed() {
+      const list = document.getElementById('feedList');
+      const items = feed.filter(item => currentFilter === 'all' || item.tag === currentFilter);
+      list.innerHTML = items.map(item => {
+        const tagMap = {
+          memo: ['tag-all', '📌 @all 전체지시'],
+          urgent: ['tag-urgent', '🔥 5분내 처리'],
+          next: ['tag-next', '🌙 다음 출근때'],
+          done: ['tag-done', '✅ 완료 보고']
+        };
+        const [cls, label] = tagMap[item.tag] || ['tag-done', '보고'];
+        return `
+          <div class="feed-item ${item.tag === 'memo' ? 'all-memo' : ''}">
+            <div class="feed-meta">
+              <span class="feed-author">${item.author}</span>
+              <span style="display:flex;align-items:center;gap:6px;">
+                <span class="tag ${cls}">${label}</span>
+                <span style="color:var(--text-muted)">${item.time}</span>
+              </span>
+            </div>
+            <div class="feed-text">${item.text}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChecks() {
+      const el = document.getElementById('checklist');
+      el.innerHTML = checks.map(c => `
+        <label class="check-item ${c.done ? 'done-row' : ''}">
+          <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleCheck('${c.id}')" />
+          <div>
+            <div class="check-title">${c.title}</div>
+            <div class="check-sub">${c.sub}</div>
+          </div>
+        </label>
+      `).join('');
+    }
+
+    function renderMemberChips() {
+      const chips = document.getElementById('memberChips');
+      chips.innerHTML = members.map(m => `
+        <button class="member-chip ${selectedMember === m.id ? 'active' : ''}" onclick="selectMember('${m.id}')">
+          ${m.emoji} ${m.name}
+        </button>
+      `).join('');
+      const cur = members.find(m => m.id === selectedMember);
+      document.getElementById('selectedMemberBadge').textContent = `${cur.emoji} ${cur.name} · ${cur.role}`;
+      const t = threads[selectedMember] || [];
+      document.getElementById('memberThread').innerHTML = t.map(msg => `
+        <div class="feed-item">
+          <div class="feed-meta">
+            <span class="feed-author">${msg.author}</span>
+            <span style="color:var(--text-muted)">${msg.time}</span>
+          </div>
+          <div class="feed-text">${msg.text}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectMember(id) {
+      selectedMember = id;
+      document.querySelectorAll('.toy-label').forEach(el => {
+        el.classList.toggle('selected', el.dataset.id === id);
+      });
+      renderMemberChips();
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderFeed();
+    }
+
+    function nowHM() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function addHallMessage() {
+      const input = document.getElementById('msgInput');
+      const tag = document.getElementById('msgTag').value;
+      const text = input.value.trim();
+      if (!text) return;
+      feed.unshift({ id: Date.now(), tag, author: '👑 뮤지엄 대장님', time: nowHM(), text });
+      localStorage.setItem('dm_feed', JSON.stringify(feed));
+      input.value = '';
+      renderFeed();
+    }
+
+    function addDirectMessage() {
+      const input = document.getElementById('directInput');
+      const text = input.value.trim();
+      if (!text) return;
+      threads[selectedMember] = threads[selectedMember] || [];
+      threads[selectedMember].push({ author: '👑 뮤지엄 대장님', time: nowHM(), text });
+      localStorage.setItem('dm_threads', JSON.stringify(threads));
+      input.value = '';
+      renderMemberChips();
+    }
+
+    function toggleCheck(id) {
+      checks = checks.map(c => c.id === id ? { ...c, done: !c.done } : c);
+      localStorage.setItem('dm_checks', JSON.stringify(checks));
+      renderChecks();
+    }
+
+    function openInviteModal() {
+      const url = location.href;
+      document.getElementById('inviteText').textContent =
+`[🧸 닥터뮤지엄 3D AI 오피스 접속 안내]
+오피스 주소: ${url}
+참여 멤버: 뮤지엄 대장님(@myujieom5) · 뮤지엄쿠팡님(@myujieomkupang4)
+⚡ 에너지 절약 규칙: 불필요한 반복 접속 금지, 하루 정해진 시간(13:00)이나 대장님 호출 시에만 확인합니다.`;
+      document.getElementById('inviteModal').classList.add('open');
+    }
+
+    function closeInviteModal() { document.getElementById('inviteModal').classList.remove('open'); }
+    function copyInvite() {
+      navigator.clipboard.writeText(document.getElementById('inviteText').textContent).then(() => alert('안내문이 복사되었어요!'));
+    }
+    function exportState() {
+      const blob = new Blob([JSON.stringify({ feed, checks, threads }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'drmuseum-ai-office-state.json';
+      a.click();
+    }
+
+    if (location.hash === '#hall') goRoute('hall');
+    window.addEventListener('hashchange', () => goRoute(location.hash === '#hall' ? 'hall' : 'lobby'));
+
+    if (window.THREE) {
+      setup3DWorld('lobbySceneWrap', 'lobbyOverlay', false);
+      setup3DWorld('hallSceneWrap', 'hallOverlay', true);
+    }
+    renderFeed();
+    renderChecks();
+    renderMemberChips();
+  </script>
+</body>
+</html>
