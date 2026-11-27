@@ -139,14 +139,14 @@
       position: relative;
       width: 100%;
       height: 400px;
-      background: url('room-bg.jpg') center bottom / cover no-repeat;
+      background: url('room-bg.jpg?v=5') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
     .andy-stage.hall-stage {
       height: 450px;
-      background: url('hall-bg.jpg') center bottom / cover no-repeat;
+      background: url('hall-bg.jpg?v=5') center bottom / cover no-repeat;
     }
 
     .wood-floor-lines { display: none; }
@@ -187,7 +187,7 @@
       opacity: 1;
     }
     .toy-img {
-      width: 108px; height: 108px; object-fit: contain;
+      width: 112px; height: 124px; object-fit: contain;
       filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
       pointer-events: none;
     }
@@ -301,7 +301,7 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png" alt="우디 피클" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=5" alt="우디 피클" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -520,12 +520,12 @@
 
   <script>
     const members = [
-      { id: 'main', emoji: '🤠', name: '우디 피클', role: '메인 비서', img: 'woody.png', lines: ['1점 리뷰 2건 수정 끝!', '파스토 연동 정상!', '내일 10시 보고 챙길게요'], seat: [22, 66] },
-      { id: 'kupang', emoji: '🚀', name: '버즈 쿠팡', role: '@myujieomkupang4', img: 'buzz.png', lines: ['파스토 아이디 받았어요!', '내일 10시 상세 보고할게요!', '쿠팡 재고 같이 봐요'], seat: [78, 66] },
-      { id: 'fassto', emoji: '👽', name: '알린 물류', role: '파스토/재고', img: 'alien.png', lines: ['출고대기 4건(9박스)!', '가용재고 418개 체크', '어제 출고 내일 10시 정리!'], seat: [16, 82] },
-      { id: 'cs', emoji: '🎀', name: '보핍 CS', role: '리뷰/Q&A', img: 'bopeep.png', lines: ['답글 1,653건 끝!', '베스트 728건 완료', '미답변 0건 유지!'], seat: [84, 82] },
-      { id: 'boss1', emoji: '👑', name: '뮤지엄 대장님', role: '@myujieom5', img: 'doctor.png', lines: ['아침 10시 상세 보고!', '대회의장 사진 전송 추가!', '에너지 아껴서 돌자'], seat: [35, 88] },
-      { id: 'boss2', emoji: '🧸', name: '쿠팡 대장님', role: '@myujieomkupang4', img: 'lotso.png', lines: ['오피스 입장 완료!', '쿠팡 현황 공유해요', '협업 화이팅!'], seat: [65, 88] }
+      { id: 'main', emoji: '🤠', name: '우디 피클', role: '메인 비서', img: 'woody.png?v=5', lines: ['1점 리뷰 2건 수정 끝!', '파스토 연동 정상!', '내일 10시 보고 챙길게요'], seat: [22, 66] },
+      { id: 'kupang', emoji: '🚀', name: '버즈 쿠팡', role: '@myujieomkupang4', img: 'buzz.png?v=5', lines: ['파스토 아이디 받았어요!', '내일 10시 상세 보고할게요!', '쿠팡 재고 같이 봐요'], seat: [78, 66] },
+      { id: 'fassto', emoji: '👽', name: '알린 물류', role: '파스토/재고', img: 'alien.png?v=5', lines: ['출고대기 4건(9박스)!', '가용재고 418개 체크', '어제 출고 내일 10시 정리!'], seat: [16, 82] },
+      { id: 'cs', emoji: '🎀', name: '보핍 CS', role: '리뷰/Q&A', img: 'bopeep.png?v=5', lines: ['답글 1,653건 끝!', '베스트 728건 완료', '미답변 0건 유지!'], seat: [84, 82] },
+      { id: 'boss1', emoji: '👑', name: '뮤지엄 대장님', role: '@myujieom5', img: 'rex.png?v=5', lines: ['아침 10시 상세 보고!', '대회의장 사진 전송 추가!', '에너지 아껴서 돌자'], seat: [35, 88] },
+      { id: 'boss2', emoji: '🧸', name: '쿠팡 대장님', role: '@myujieomkupang4', img: 'hamm.png?v=5', lines: ['오피스 입장 완료!', '쿠팡 현황 공유해요', '협업 화이팅!'], seat: [65, 88] }
     ];
 
     const defaultFeed = [
