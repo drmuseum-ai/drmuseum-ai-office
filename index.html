@@ -403,6 +403,12 @@
                 <button class="btn-3d" onclick="clearPhoto('Lobby')">삭제</button>
               </div>
               <div class="composer-row">
+                <select id="msgAuthorLobby" onchange="setAuthor(this.value)">
+                  <option value="👑 뮤지엄 대장님">👑 뮤지엄 대장님</option>
+                  <option value="🐷 햄 쿠팡대장">🐷 햄 쿠팡대장</option>
+                  <option value="🥔 포테이토맨총괄">🥔 포테이토맨총괄</option>
+                  <option value="🤠 우디 네이버대장">🤠 우디 네이버대장</option>
+                </select>
                 <select id="msgTagLobby">
                   <option value="memo">📌 @all 전체지시</option>
                   <option value="urgent">🔥 5분내 처리</option>
@@ -480,6 +486,12 @@
                   <button class="btn-3d" onclick="clearPhoto('Full')">삭제</button>
                 </div>
                 <div class="composer-row">
+                  <select id="msgAuthorFull" onchange="setAuthor(this.value)">
+                  <option value="👑 뮤지엄 대장님">👑 뮤지엄 대장님</option>
+                  <option value="🐷 햄 쿠팡대장">🐷 햄 쿠팡대장</option>
+                  <option value="🥔 포테이토맨총괄">🥔 포테이토맨총괄</option>
+                  <option value="🤠 우디 네이버대장">🤠 우디 네이버대장</option>
+                  </select>
                   <select id="msgTagFull">
                     <option value="memo">📌 @all 전체지시</option>
                     <option value="urgent">🔥 5분내 처리</option>
@@ -693,9 +705,20 @@
         });
       } catch(e) {}
     }
+    function setAuthor(val) {
+      localStorage.setItem('dm_author', val);
+      const a = document.getElementById('msgAuthorLobby');
+      const b = document.getElementById('msgAuthorFull');
+      if (a) a.value = val;
+      if (b) b.value = val;
+    }
+    (function initAuthor() {
+      const saved = localStorage.getItem('dm_author') || '👑 뮤지엄 대장님';
+      setAuthor(saved);
+    })();
     async function syncSharedFeed() {
       try {
-        const res = await fetch(SHARED_TOPIC + '/json?poll=1&since=24h');
+        const res = await fetch(SHARED_TOPIC + '/json?poll=1&since=24h&_t=' + Date.now(), { cache: 'no-store' });
         const txt = await res.text();
         const lines = txt.trim().split('\n').filter(Boolean);
         const shared = [];
@@ -711,7 +734,8 @@
         }
         if (shared.length) {
           const seen = new Set(feed.map(x => x.ntfyId).filter(Boolean));
-          const added = shared.filter(x => !seen.has(x.ntfyId));
+          const seenText = new Set(feed.map(x => (x.author || '') + '|' + (x.text || '')));
+          const added = shared.filter(x => !seen.has(x.ntfyId) && !seenText.has((x.author || '') + '|' + (x.text || '')));
           if (added.length) {
             feed = [...added.reverse(), ...feed];
             localStorage.setItem('dm_feed_v2', JSON.stringify(feed));
@@ -728,9 +752,10 @@
       const photo = pendingPhotos[scope];
       if (!text && !photo) return;
       const msgText = text || '📷 사진을 공유했습니다.';
-      feed.unshift({ id: Date.now(), tag, author: '👑 뮤지엄 대장님', time: nowHM(), text: msgText, photo });
+      const author = (document.getElementById('msgAuthor' + scope) && document.getElementById('msgAuthor' + scope).value) || '👑 뮤지엄 대장님';
+      feed.unshift({ id: Date.now(), tag, author, time: nowHM(), text: msgText, photo });
       localStorage.setItem('dm_feed_v2', JSON.stringify(feed));
-      pushSharedMsg('👑 뮤지엄 대장님', tag, msgText);
+      pushSharedMsg(author, tag, msgText);
       input.value = '';
       clearPhoto(scope);
       renderFeed();
