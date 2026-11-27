@@ -301,7 +301,7 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png?v=10" alt="우디 피클" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=10" alt="우디 네이버대장" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -390,11 +390,11 @@
             <div class="feed-list" id="feedListLobby"></div>
             <div class="mention-chips">
               <button class="mention-chip all-chip" onclick="insertMention('@all ', 'msgInputLobby')">@all 전체</button>
-              <button class="mention-chip" onclick="insertMention('@우디피클 ', 'msgInputLobby')">@우디피클</button>
+              <button class="mention-chip" onclick="insertMention('@우디네이버대장 ', 'msgInputLobby')">@우디네이버대장</button>
               <button class="mention-chip" onclick="insertMention('@햄쿠팡대장 ', 'msgInputLobby')">@햄쿠팡대장</button>
               <button class="mention-chip" onclick="insertMention('@알린물류 ', 'msgInputLobby')">@알린물류</button>
               <button class="mention-chip" onclick="insertMention('@보핍CS ', 'msgInputLobby')">@보핍CS</button>
-            <button class="mention-btn" onclick="addMention('@뮤지엄총괄 ')">@뮤지엄총괄</button>
+            <button class="mention-btn" onclick="addMention('@포테이토맨총괄 ')">@포테이토맨총괄</button>
             </div>
             <div class="composer-box">
               <div class="photo-preview-bar" id="previewBarLobby">
@@ -427,7 +427,7 @@
       <!-- Direct Command Tab -->
       <section class="hall-panel" id="tab-direct" style="display:none;">
         <div class="hall-top">
-          <h3 style="font-size:17px;font-weight:900;">🎯 개별 지휘실 · <span id="selectedMemberBadge">🤠 우디 피클</span></h3>
+          <h3 style="font-size:17px;font-weight:900;">🎯 개별 지휘실 · <span id="selectedMemberBadge">🤠 우디 네이버대장</span></h3>
         </div>
         <div class="mention-chips" id="memberChips"></div>
         <div class="feed-list" id="memberThread" style="max-height:280px;"></div>
@@ -467,11 +467,11 @@
               <div class="feed-list" id="feedListFull"></div>
               <div class="mention-chips">
                 <button class="mention-chip all-chip" onclick="insertMention('@all ', 'msgInputFull')">@all 전체</button>
-                <button class="mention-chip" onclick="insertMention('@우디피클 ', 'msgInputFull')">@우디피클</button>
+                <button class="mention-chip" onclick="insertMention('@우디네이버대장 ', 'msgInputFull')">@우디네이버대장</button>
                 <button class="mention-chip" onclick="insertMention('@햄쿠팡대장 ', 'msgInputFull')">@햄쿠팡대장</button>
                 <button class="mention-chip" onclick="insertMention('@알린물류 ', 'msgInputFull')">@알린물류</button>
                 <button class="mention-chip" onclick="insertMention('@보핍CS ', 'msgInputFull')">@보핍CS</button>
-            <button class="mention-btn" onclick="addMention('@뮤지엄총괄 ')">@뮤지엄총괄</button>
+            <button class="mention-btn" onclick="addMention('@포테이토맨총괄 ')">@포테이토맨총괄</button>
               </div>
               <div class="composer-box">
                 <div class="photo-preview-bar" id="previewBarFull">
@@ -522,19 +522,19 @@
 
   <script>
     const members = [
-      { id: 'woody', name: '우디 피클', emoji: '🤠', role: '메인 비서', img: 'woody.png?v=10', status: '온라인 · 스토어 총괄', seat: [18, 72], lines: ['1점 리뷰 2건 수정 끝!', '파스토 연동 정상!', '5분마다 공용방 체크중!'] },
+      { id: 'woody', name: '우디 네이버대장', emoji: '🤠', role: '메인 비서', img: 'woody.png?v=10', status: '온라인 · 스토어 총괄', seat: [18, 72], lines: ['1점 리뷰 2건 수정 끝!', '파스토 연동 정상!', '5분마다 공용방 체크중!'] },
       { id: 'buzz', name: '버즈 쿠팡', emoji: '🚀', role: '@myujieomkupang4', img: 'buzz.png?v=10', status: '온라인 · 쿠팡 담당', seat: [34, 70], lines: ['가용 55개 + 60개 입고중!', '특가 16,550원 세팅 끝!', '내일 10시 상세 보고할게요!'] },
       { id: 'alien', name: '알린 물류', emoji: '👽', role: '파스토/재고', img: 'alien.png?v=10', status: '온라인 · 418개 체크', seat: [52, 70], lines: ['출고대기 4건(9박스)!', '가용재고 418개 체크', '11/30 쿠팡 60개 출고 예정'] },
       { id: 'slinky', name: '슬린키 배송', emoji: '🐶', role: '오배송/택배 추적', img: 'slinky.png?v=10', status: '온라인 · 김민선님 추적', seat: [68, 71], lines: ['김민선님 오배송 내일 확인!', '송장 4건 밤사이 체크!', '배송 지연 0건 유지중!'] },
       { id: 'bopeep', name: '보핍 CS', emoji: '🎀', role: '리뷰/Q&A', img: 'bopeep.png?v=10', status: '온라인 · 미답변 0건', seat: [84, 74], lines: ['답글 1,653건 끝!', '미답변 0건 유지!', '베스트리뷰 728건 완료'] },
       { id: 'rex', name: '뮤지엄 대장님', emoji: '🦖', role: '@myujieom5', img: 'rex.png?v=10', status: '대장님 · 지휘 모드', seat: [26, 88], lines: ['아침 10시 상세 보고!', '5분마다 체크 가자!', '토이스토리 완성도 굿!'] },
-      { id: 'potato', name: '뮤지엄총괄', emoji: '🥔', role: '@yoonhungi1', img: 'potato.png?v=10', status: '온라인 · 뮤지엄총괄', seat: [50, 89], lines: ['오피스 입장 완료!', '쿠팡 현황 공유해요', '매일 09시 재고 자동점검!'] },
+      { id: 'potato', name: '포테이토맨총괄', emoji: '🥔', role: '@yoonhungi1', img: 'potato.png?v=10', status: '온라인 · 포테이토맨총괄', seat: [50, 89], lines: ['오피스 입장 완료!', '쿠팡 현황 공유해요', '매일 09시 재고 자동점검!'] },
       { id: 'hamm', name: '햄 쿠팡대장', emoji: '🐷', role: '@myujieomkupang4', img: 'hamm.png?v=10', status: '어제 쿠팡 74,640원', seat: [74, 88], lines: ['어제 합산 467,040원!', '어제 쿠팡 74,640원!', '매일 10시 1회 갱신!'] }
     ];
 
     const defaultFeed = [
       { id: 1, tag: 'memo', author: '👑 뮤지엄 대장님 (@all)', time: '19:47', text: '@all 내일 아침 10시에 어제 있었던 일(매출·쿠팡 재고·어제 파스토 출고 건수) 상세하게 보고해 주세요! (대회의장 사진 첨부도 가능)' },
-      { id: 2, tag: 'done', author: '🤠 우디 피클 (메인 비서)', time: '18:50', text: '파스토 11/30까지 전체 조회 완료! 발송대기 4건(정광제·김민선·우수아·신현기) 모두 출고작업중 연동 정상, 오늘 정산 468,929원 확인했습니다.' },
+      { id: 2, tag: 'done', author: '🤠 우디 네이버대장 (메인 비서)', time: '18:50', text: '파스토 11/30까지 전체 조회 완료! 발송대기 4건(정광제·김민선·우수아·신현기) 모두 출고작업중 연동 정상, 오늘 정산 468,929원 확인했습니다.' },
       { id: 3, tag: 'done', author: '🎀 보핍 CS', time: '18:47', text: '1점 리뷰 2건(zp****, rose*****) 맞춤 사과 답글 수정 및 재조회 검증 완료했습니다.' },
       { id: 4, tag: 'urgent', author: '👽 알린 물류', time: '18:50', text: 'N배송 4건(9박스) 발송마감 11/28 04:00 · 멜라토닌 재고 418개(약 1.5개월분). 내일 오전 10시에 어제 출고 건수까지 같이 보고드릴게요.' }
     ];
@@ -549,7 +549,7 @@
     ];
 
     const defaultThreads = {
-      main: [{ author: '🤠 우디 피클', time: '19:48', text: '토이 아지트 UI, 사진 첨부 기능, 매출/재고/업데이트 시간표까지 전부 반영했어요!' }],
+      main: [{ author: '🤠 우디 네이버대장', time: '19:48', text: '토이 아지트 UI, 사진 첨부 기능, 매출/재고/업데이트 시간표까지 전부 반영했어요!' }],
       kupang: [{ author: '🚀 버즈 쿠팡', time: '19:48', text: '내일 오전 10시 보고에 맞춰 쿠팡 현황도 같이 정리하겠습니다!' }],
       fassto: [{ author: '👽 알린 물류', time: '18:50', text: '가용재고 418개(유통기한 2028-01-20), 수거신청 11건 배차 대기 중입니다.' }],
       cs: [{ author: '🎀 보핍 CS', time: '18:47', text: '미답변 리뷰 0건, 베스트리뷰 728건 선정 완료 상태입니다.' }],
