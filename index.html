@@ -139,14 +139,14 @@
       position: relative;
       width: 100%;
       height: 400px;
-      background: url('room-bg.jpg?v=6') center bottom / cover no-repeat;
+      background: url('room-bg.jpg?v=8') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
     .andy-stage.hall-stage {
       height: 450px;
-      background: url('hall-bg.jpg?v=6') center bottom / cover no-repeat;
+      background: url('hall-bg.jpg?v=8') center bottom / cover no-repeat;
     }
 
     .wood-floor-lines { display: none; }
@@ -301,7 +301,7 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png?v=6" alt="우디 피클" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=8" alt="우디 피클" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -520,14 +520,14 @@
 
   <script>
     const members = [
-      { id: 'woody', name: '우디 피클', emoji: '🤠', role: '메인 비서', img: 'woody.png?v=6', status: '온라인 · 스토어 총괄', seat: [18, 72], lines: ['1점 리뷰 2건 수정 끝!', '파스토 연동 정상!', '5분마다 공용방 체크중!'] },
-      { id: 'buzz', name: '버즈 쿠팡', emoji: '🚀', role: '@myujieomkupang4', img: 'buzz.png?v=6', status: '온라인 · 쿠팡 담당', seat: [34, 70], lines: ['가용 55개 + 60개 입고중!', '특가 16,550원 세팅 끝!', '내일 10시 상세 보고할게요!'] },
-      { id: 'alien', name: '알린 물류', emoji: '👽', role: '파스토/재고', img: 'alien.png?v=6', status: '온라인 · 418개 체크', seat: [52, 70], lines: ['출고대기 4건(9박스)!', '가용재고 418개 체크', '11/30 쿠팡 60개 출고 예정'] },
-      { id: 'slinky', name: '슬린키 배송', emoji: '🐶', role: '오배송/택배 추적', img: 'slinky.png?v=6', status: '온라인 · 김민선님 추적', seat: [68, 71], lines: ['김민선님 오배송 내일 확인!', '송장 4건 밤사이 체크!', '배송 지연 0건 유지중!'] },
-      { id: 'bopeep', name: '보핍 CS', emoji: '🎀', role: '리뷰/Q&A', img: 'bopeep.png?v=6', status: '온라인 · 미답변 0건', seat: [84, 74], lines: ['답글 1,653건 끝!', '미답변 0건 유지!', '베스트리뷰 728건 완료'] },
-      { id: 'rex', name: '뮤지엄 대장님', emoji: '🦖', role: '@myujieom5', img: 'rex.png?v=6', status: '대장님 · 지휘 모드', seat: [26, 88], lines: ['아침 10시 상세 보고!', '5분마다 체크 가자!', '토이스토리 완성도 굿!'] },
-      { id: 'potato', name: '포테이토 쿠팡', emoji: '🥔', role: '@myujieomkupang4', img: 'potato.png?v=6', status: '합동 대장님', seat: [50, 89], lines: ['오피스 입장 완료!', '쿠팡 현황 공유해요', '매일 09시 재고 자동점검!'] },
-      { id: 'hamm', name: '햄 정산', emoji: '🐷', role: '매출/광고효율', img: 'hamm.png?v=6', status: '정산 468,929원', seat: [74, 88], lines: ['오늘 정산 468,929원!', '지급보류 0원 클린!', '광고효율 비교 준비중!'] }
+      { id: 'woody', name: '우디 피클', emoji: '🤠', role: '메인 비서', img: 'woody.png?v=8', status: '온라인 · 스토어 총괄', seat: [18, 72], lines: ['1점 리뷰 2건 수정 끝!', '파스토 연동 정상!', '5분마다 공용방 체크중!'] },
+      { id: 'buzz', name: '버즈 쿠팡', emoji: '🚀', role: '@myujieomkupang4', img: 'buzz.png?v=8', status: '온라인 · 쿠팡 담당', seat: [34, 70], lines: ['가용 55개 + 60개 입고중!', '특가 16,550원 세팅 끝!', '내일 10시 상세 보고할게요!'] },
+      { id: 'alien', name: '알린 물류', emoji: '👽', role: '파스토/재고', img: 'alien.png?v=8', status: '온라인 · 418개 체크', seat: [52, 70], lines: ['출고대기 4건(9박스)!', '가용재고 418개 체크', '11/30 쿠팡 60개 출고 예정'] },
+      { id: 'slinky', name: '슬린키 배송', emoji: '🐶', role: '오배송/택배 추적', img: 'slinky.png?v=8', status: '온라인 · 김민선님 추적', seat: [68, 71], lines: ['김민선님 오배송 내일 확인!', '송장 4건 밤사이 체크!', '배송 지연 0건 유지중!'] },
+      { id: 'bopeep', name: '보핍 CS', emoji: '🎀', role: '리뷰/Q&A', img: 'bopeep.png?v=8', status: '온라인 · 미답변 0건', seat: [84, 74], lines: ['답글 1,653건 끝!', '미답변 0건 유지!', '베스트리뷰 728건 완료'] },
+      { id: 'rex', name: '뮤지엄 대장님', emoji: '🦖', role: '@myujieom5', img: 'rex.png?v=8', status: '대장님 · 지휘 모드', seat: [26, 88], lines: ['아침 10시 상세 보고!', '5분마다 체크 가자!', '토이스토리 완성도 굿!'] },
+      { id: 'potato', name: '포테이토 쿠팡', emoji: '🥔', role: '@myujieomkupang4', img: 'potato.png?v=8', status: '합동 대장님', seat: [50, 89], lines: ['오피스 입장 완료!', '쿠팡 현황 공유해요', '매일 09시 재고 자동점검!'] },
+      { id: 'hamm', name: '햄 정산', emoji: '🐷', role: '매출/광고효율', img: 'hamm.png?v=8', status: '정산 468,929원', seat: [74, 88], lines: ['오늘 정산 468,929원!', '지급보류 0원 클린!', '광고효율 비교 준비중!'] }
     ];
 
     const defaultFeed = [
