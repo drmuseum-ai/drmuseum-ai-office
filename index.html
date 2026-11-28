@@ -587,7 +587,7 @@
       boss2: [{ author: '🧸 쿠팡 대장님', time: '17:25', text: '뮤지엄님 피클과 같이 대회의장에서 협업합니다.' }]
     };
 
-    let selectedMember = 'main';
+    let selectedMember = 'woody';
     let gatherMode = false;
     let bossMode = true;
     let pendingPhotos = { Lobby: '', Full: '' };
@@ -846,7 +846,8 @@
       document.getElementById('memberChips').innerHTML = members.map(m => `
         <button class="mention-chip ${selectedMember === m.id ? 'all-chip' : ''}" onclick="selectMember('${m.id}')">${m.emoji} ${m.name}</button>
       `).join('');
-      const cur = members.find(m => m.id === selectedMember);
+      const cur = members.find(m => m.id === selectedMember) || members[0];
+      selectedMember = cur.id;
       document.getElementById('selectedMemberBadge').textContent = `${cur.emoji} ${cur.name} · ${cur.role}`;
       const t = threads[selectedMember] || [];
       document.getElementById('memberThread').innerHTML = t.map(msg => `
@@ -898,11 +899,12 @@
 
     if (location.hash === '#hall') goRoute('hall');
     window.addEventListener('hashchange', () => goRoute(location.hash === '#hall' ? 'hall' : 'lobby'));
-    createStageActors('lobbyStage', false);
-    createStageActors('hallStage', true);
-    renderFeed();
-    renderChecks();
-    renderMemberChips();
+    startAutoSync();
+    try { createStageActors('lobbyStage', false); } catch (e) { console.warn('[init] lobbyStage 실패', e); }
+    try { createStageActors('hallStage', true); } catch (e) { console.warn('[init] hallStage 실패', e); }
+    ['renderFeed', 'renderChecks', 'renderMemberChips'].forEach(fn => {
+      try { window[fn](); } catch (e) { console.warn('[init] ' + fn + ' 실패', e); }
+    });
     function appendSharedEvent(ev) {
       try {
         if (!ev || ev.event !== 'message' || !ev.message) return;
@@ -920,18 +922,20 @@
         }
       } catch(e) {}
     }
-    try {
-      const es = new EventSource(SHARED_TOPIC + '/sse?since=24h');
-      es.onmessage = (e) => { try { appendSharedEvent(JSON.parse(e.data)); } catch(_) {} };
-    } catch(e) {}
-    syncSharedFeed();
-    setTimeout(syncSharedFeed, 800);
-    window.addEventListener('focus', syncSharedFeed);
-    window.addEventListener('pageshow', syncSharedFeed);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) syncSharedFeed();
-    });
-    setInterval(syncSharedFeed, 15000);
+    function startAutoSync() {
+      try {
+        const es = new EventSource(SHARED_TOPIC + '/sse?since=24h');
+        es.onmessage = (e) => { try { appendSharedEvent(JSON.parse(e.data)); } catch(_) {} };
+      } catch(e) {}
+      syncSharedFeed();
+      setTimeout(syncSharedFeed, 800);
+      window.addEventListener('focus', syncSharedFeed);
+      window.addEventListener('pageshow', syncSharedFeed);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncSharedFeed();
+      });
+      setInterval(syncSharedFeed, 15000);
+    }
   </script>
 </body>
 </html>
