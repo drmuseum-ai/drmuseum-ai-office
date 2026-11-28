@@ -753,7 +753,7 @@
             const p = JSON.parse(ev.message);
             const dt = new Date(ev.time * 1000);
             const hhmm = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
-            shared.push({ id: ev.id, ntfyId: ev.id, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || '', photo: '' });
+            shared.push({ id: ev.id, ntfyId: ev.id, ts: ev.time || 0, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || '', photo: '' });
           } catch(e) {}
         }
         if (shared.length) {
@@ -765,6 +765,11 @@
             localStorage.setItem('dm_feed_v2', JSON.stringify(feed));
             renderFeed();
           }
+        }
+        const syncEl = document.getElementById('lastSyncText');
+        if (syncEl) {
+          const d = new Date();
+          syncEl.textContent = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${nowHM()} (공용 채널 동기화 완료)`;
         }
       } catch(e) {}
     }
@@ -920,6 +925,12 @@
       es.onmessage = (e) => { try { appendSharedEvent(JSON.parse(e.data)); } catch(_) {} };
     } catch(e) {}
     syncSharedFeed();
+    setTimeout(syncSharedFeed, 800);
+    window.addEventListener('focus', syncSharedFeed);
+    window.addEventListener('pageshow', syncSharedFeed);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncSharedFeed();
+    });
     setInterval(syncSharedFeed, 15000);
   </script>
 </body>
