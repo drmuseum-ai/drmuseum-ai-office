@@ -1,0 +1,88 @@
+{
+  "date": "2026-11-28",
+  "checked_at": "2026-11-29 09:53:00+09:00",
+  "checked_note": "네이버 판매 리포트·정산 2026-11-29 09:53 조회 / 파스토 2026-11-29 05:13 조회",
+  "naver_smartstore": {
+    "sales_krw": 267050,
+    "orders": 7,
+    "orders_basis": "판매 리포트 조회기간 2026-11-28~2026-11-28 상품결제건수 7건 (주문통합검색 결제일 기준 7건과 일치)",
+    "sales_status": "confirmed",
+    "sales_note": "데이터분석 > 판매 분석(판매 리포트) 1일 조회. 판매금액(총) 267,050원 = 판매금액(순) 267,050원, 환불 0건·0원(0.0%), 상품결제단가 38,150원. 대시보드 판매 성과 11.28 기준 카드와 동일 수치.",
+    "sales_source": "https://sell.smartstore.naver.com/#/insight/store-analytics/sales (2026-11-28~2026-11-28, 상품/전체)",
+    "sales_net_krw": 267050,
+    "refund_krw": 0,
+    "refund_count": 0,
+    "avg_order_krw": 38150,
+    "visitors": 838,
+    "conversion_rate": 0.008,
+    "last_published_daily": {
+      "date": "2026-11-27",
+      "sales_krw": 323600,
+      "orders": 13,
+      "visitors": 841,
+      "conversion_rate": 0.016,
+      "avg_order_krw": 24892,
+      "note": "11/28 판매금액(총) 267,050원은 11/27 대비 -11.7%"
+    },
+    "settlement_today_krw": 0,
+    "settlement_today_note": "정산 예정일 2026-11-29(일) 조회 결과 '데이터가 존재하지 않습니다' → 오늘 정산 0원",
+    "settlement_pending_krw": 792260,
+    "settlement_pending_date": "2026-11-30",
+    "settlement_pending_basis": "정산기준일 2026-11-27~2026-11-29 / 일반정산 792,260원 · 빠른정산 0원 · 정산기준금액 836,700원 · 수수료합계 -49,990원 · 혜택정산 -450원 · 일별 공제/환급 +6,000원",
+    "settlement_source": "https://sell.smartstore.naver.com/#/naverpay/settlemgt/sellerdailysettle (2026-11-30 조회, 2026-11-29 09:53 기준)",
+    "biz_wallet_krw": 0
+  },
+  "fassto": {
+    "outbound_orders": 5,
+    "outbound_boxes": 13,
+    "cancelled": 0,
+    "available_stock_wsk00001": 335,
+    "outbound_requested_stock": 64,
+    "total_stock": 399,
+    "outbound_basis": "택배 출고 신청 요청일자 2026-11-28~2026-11-28, 5건 전부 출고완료(취소 0), 출고신청수량 합계 13 (도착보장·한진택배)",
+    "month_to_date": {
+      "outbound_done": 279,
+      "outbound_planned": 3,
+      "outbound_working": 0
+    }
+  },
+  "alerts": {
+    "new_orders": 0,
+    "unanswered_inquiries": {
+      "talk_talk": 0,
+      "order_customer": 0,
+      "product_qna": 0,
+      "customer_center": 0,
+      "total": 0
+    },
+    "claims": {
+      "cancel": 0,
+      "return": 0,
+      "exchange": 0
+    },
+    "delays": {
+      "shipping": 0,
+      "cancel": 0,
+      "return": 0,
+      "exchange": 0
+    },
+    "order_status": {
+      "new": 0,
+      "prepare_shipping": 2,
+      "shipping": 6,
+      "delivered": 50,
+      "purchase_confirmed": 62
+    },
+    "fassto_open_inquiries": 1,
+    "fassto_inquiry_note": "1:1 문의 INQ261127000206 (김민선 님 오배송·미수령) 접수대기 — 토·일 미운영, 영업일 기준 24시간 내 답변",
+    "reviews": {
+      "new": 23,
+      "low_rating": 3
+    },
+    "penalty": {
+      "score": 0,
+      "ratio": "0%"
+    },
+    "unread_notifications": 16
+  }
+}

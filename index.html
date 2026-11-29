@@ -337,30 +337,30 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div>
             <div class="kpi-label" style="color:#92400E;">🔍 네이버 쇼핑 순위 (광고 제외 · 키워드 '멜라토닌')</div>
-            <div class="kpi-val" style="color:#B45309;font-size:24px;">1페이지 5위 <span style="font-size:13px;font-weight:800;color:#78350F;">(2026-11-28 09:54 기준 · 전일 대비 -1)</span></div>
+            <div class="kpi-val" style="color:#B45309;font-size:24px;">1페이지 6위 <span style="font-size:13px;font-weight:800;color:#78350F;">(2026-11-29 09:54 기준 · 전일 대비 -1)</span></div>
           </div>
-          <div class="kpi-sub" style="color:#78350F;font-weight:700;">⭐ 리뷰 4.82점(1,606건) · ❤️ 찜 1,002 · 16,900원 · ⏰ 매일 09:50 이후 조회 → 10:00 정각 갱신</div>
+          <div class="kpi-sub" style="color:#78350F;font-weight:700;">⭐ 리뷰 4.82점(1,608건) · ❤️ 찜 1,003 · 16,900원(최대할인 16,400원) · ⏰ 매일 09:50 이후 조회 → 10:00 정각 갱신</div>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">💰 전일(11/27) 확정 합산 매출</div>
-        <div class="kpi-val kpi-good">398,090원</div>
-        <div class="kpi-sub">네이버 323,600원(13건) + 쿠팡 74,490원(4개) · 매일 10시 1회 갱신</div>
+        <div class="kpi-label">💰 전일(11/28) 확정 합산 매출</div>
+        <div class="kpi-val kpi-good">285,560원</div>
+        <div class="kpi-sub">네이버 267,050원(7건) + 쿠팡 18,510원(1개) · 매일 10시 1회 갱신</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">📦 전일(11/27) 파스토 총 출고</div>
-        <div class="kpi-val kpi-good">13건 · 19박스</div>
-        <div class="kpi-sub">취소 0건 · 어제 N배송 4건 모두 배송중 · 정산예정 499,721원</div>
+        <div class="kpi-label">📦 전일(11/28) 파스토 총 출고</div>
+        <div class="kpi-val kpi-good">5건 · 13박스</div>
+        <div class="kpi-sub">취소 0건 · 배송준비 2건 · 11/30 정산예정 792,260원</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">💊 파스토 가용 재고</div>
-        <div class="kpi-val kpi-warn">352개</div>
-        <div class="kpi-sub">멜라토닌 1박스 · 출고신청 60개 별도 · 총재고 412ea</div>
+        <div class="kpi-val kpi-warn">335개</div>
+        <div class="kpi-sub">멜라토닌 1박스 · 출고신청 64개 별도 · 총재고 399ea</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">🚀 쿠팡 로켓그로스 재고 · 광고</div>
-        <div class="kpi-val kpi-good">54개 <span style="font-size:13px;color:var(--text-muted)">(+60개 입고중)</span></div>
-        <div class="kpi-sub">광고 멜라토닌260427 매칭 대기(0원) · 11/30 출고 → 12/3 도착</div>
+        <div class="kpi-val kpi-warn">53개 <span style="font-size:13px;color:var(--text-muted)">(+60개 입고중)</span></div>
+        <div class="kpi-sub">로켓 1박스 판매중지(문의 639418507) · 광고 노출 55회·클릭 0·0원</div>
       </div>
     </section>
 
@@ -554,12 +554,12 @@
     const members = [
       { id: 'woody', name: '우디 네이버대장', emoji: '🤠', role: '메인 비서', img: 'woody.png?v=10', status: '온라인 · 스토어 총괄', seat: [18, 72], lines: ['1점 리뷰 2건 수정 끝!', '파스토 연동 정상!', '5분마다 공용방 체크중!'] },
       { id: 'buzz', name: '버즈 쿠팡', emoji: '🚀', role: '@myujieomkupang4', img: 'buzz.png?v=10', status: '온라인 · 쿠팡 담당', seat: [34, 70], lines: ['가용 55개 + 60개 입고중!', '특가 16,550원 세팅 끝!', '내일 10시 상세 보고할게요!'] },
-      { id: 'alien', name: '알린 물류', emoji: '👽', role: '파스토/재고', img: 'alien.png?v=10', status: '온라인 · 352개 체크', seat: [52, 70], lines: ['11/27 출고 13건 19박스!', '가용재고 352개 체크', '11/30 쿠팡 60개 출고 예정'] },
-      { id: 'slinky', name: '슬린키 배송', emoji: '🐶', role: '오배송/택배 추적', img: 'slinky.png?v=10', status: '온라인 · 김민선님 추적', seat: [68, 71], lines: ['N배송 4건 모두 배송중!', 'INQ261127000206 접수대기', '배송 지연 0건 유지중!'] },
-      { id: 'bopeep', name: '보핍 CS', emoji: '🎀', role: '리뷰/Q&A', img: 'bopeep.png?v=10', status: '온라인 · 미답변 0건', seat: [84, 74], lines: ['답글 1,653건 끝!', '미답변 0건 유지!', '새 리뷰 24건 13시 처리!'] },
+      { id: 'alien', name: '알린 물류', emoji: '👽', role: '파스토/재고', img: 'alien.png?v=10', status: '온라인 · 335개 체크', seat: [52, 70], lines: ['11/28 출고 5건 13박스!', '가용재고 335개 체크', '11/30 쿠팡 60개 출고 예정'] },
+      { id: 'slinky', name: '슬린키 배송', emoji: '🐶', role: '오배송/택배 추적', img: 'slinky.png?v=10', status: '온라인 · 김민선님 추적', seat: [68, 71], lines: ['배송준비 2건 확인중!', 'INQ261127000206 접수대기', '배송 지연 0건 유지중!'] },
+      { id: 'bopeep', name: '보핍 CS', emoji: '🎀', role: '리뷰/Q&A', img: 'bopeep.png?v=10', status: '온라인 · 미답변 0건', seat: [84, 74], lines: ['쭈니맘 톡톡 완료 마감!', '미답변 0건 유지!', '새 리뷰 23건 13시 처리!'] },
       { id: 'rex', name: '뮤지엄 대장님', emoji: '🦖', role: '@myujieom5', img: 'rex.png?v=10', status: '대장님 · 지휘 모드', seat: [26, 88], lines: ['새벽 5시 매출 체크!', '10시 정각 업로드!', '토이스토리 완성도 굿!'] },
       { id: 'potato', name: '포테이토맨총괄', emoji: '🥔', role: '@yoonhungi1', img: 'potato.png?v=10', status: '온라인 · 포테이토맨총괄', seat: [50, 89], lines: ['오피스 입장 완료!', '매일 10시 1회 확정 보고', '매일 09시 재고 자동점검!'] },
-      { id: 'hamm', name: '햄 쿠팡대장', emoji: '🐷', role: '@myujieomkupang4', img: 'hamm.png?v=10', status: '어제 쿠팡 74,490원', seat: [74, 88], lines: ['어제 합산 398,090원!', '어제 쿠팡 74,490원!', '로켓그로스 54개(+60 입고)'] }
+      { id: 'hamm', name: '햄 쿠팡대장', emoji: '🐷', role: '@myujieomkupang4', img: 'hamm.png?v=10', status: '어제 쿠팡 18,510원', seat: [74, 88], lines: ['어제 합산 285,560원!', '로켓 1박스 재개 문의중!', '로켓그로스 53개(+60 입고)'] }
     ];
 
     const defaultFeed = [
