@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>🧸 닥터뮤지엄 3D AI 오피스 · 피클 아지트</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
@@ -139,14 +140,14 @@
       position: relative;
       width: 100%;
       height: 400px;
-      background: url('room-bg.jpg?v=10') center bottom / cover no-repeat;
+      background: url('room-bg.jpg?v=23') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
     .andy-stage.hall-stage {
       height: 450px;
-      background: url('hall-bg.jpg?v=10') center bottom / cover no-repeat;
+      background: url('hall-bg.jpg?v=23') center bottom / cover no-repeat;
     }
 
     .wood-floor-lines { display: none; }
@@ -300,14 +301,77 @@
     body.hall-only main.container { padding-top: 14px; }
     #view-hall .feed-list { max-height: 520px; }
     #hallStageWrap.collapsed { display: none; }
+
+    /* ===== v23 · 로그인 잠금 화면 ===== */
+    body.locked { overflow: hidden; }
+    body.locked .topbar, body.locked main.container { display: none !important; }
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 300;
+      display: grid; place-items: center; padding: 22px;
+      background:
+        radial-gradient(1100px 520px at 12% -10%, #fde9b8 0%, rgba(253, 233, 184, 0) 62%),
+        radial-gradient(900px 520px at 100% 110%, #cfeaff 0%, rgba(207, 234, 255, 0) 58%),
+        linear-gradient(165deg, #fdf6e9 0%, #f8efdb 55%, #f3e6cc 100%);
+    }
+    .lock-card {
+      width: min(430px, 100%); background: #fffdf8;
+      border: 2px solid #e6dcc8; border-radius: 26px;
+      box-shadow: 0 8px 0 #e6dcc8, 0 30px 70px rgba(120, 90, 40, 0.20);
+      padding: 24px 26px 20px; text-align: center;
+    }
+    .lock-toys { display: flex; justify-content: center; gap: 4px; font-size: 19px; margin-bottom: 10px; }
+    .lock-badge {
+      display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 0.04em;
+      color: #92400E; background: #fef3c7; border: 1.5px solid #fcd34d;
+      padding: 4px 11px; border-radius: 999px; margin-bottom: 12px;
+    }
+    .lock-title { font-size: 22px; font-weight: 900; letter-spacing: -0.02em; color: #292524; }
+    .lock-sub { font-size: 12.5px; color: #78716c; font-weight: 600; margin: 6px 0 16px; line-height: 1.55; }
+    .lock-label { display: block; text-align: left; font-size: 11.5px; font-weight: 800; color: #57534e; margin: 10px 0 5px; }
+    .lock-input {
+      width: 100%; padding: 12px 14px; font-size: 14px; font-weight: 700;
+      border: 1.5px solid #e6dcc8; border-radius: 13px; background: #fff; color: #292524;
+      outline: none; transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .lock-input:focus { border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16); }
+    .lock-btn {
+      width: 100%; margin-top: 18px; padding: 13px 16px; border: none; cursor: pointer;
+      border-radius: 14px; font-size: 14.5px; font-weight: 900; color: #fff;
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      box-shadow: 0 4px 0 #15803d; transition: transform .1s ease, box-shadow .1s ease;
+    }
+    .lock-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #15803d; }
+    .lock-btn:disabled { filter: grayscale(.35) brightness(.96); cursor: default; }
+    .lock-error {
+      display: none; margin-top: 12px; font-size: 12.5px; font-weight: 800; color: #b91c1c;
+      background: #fee2e2; border: 1.5px solid #fecaca; border-radius: 11px; padding: 9px 12px;
+    }
+    .lock-foot { margin-top: 14px; font-size: 10.5px; font-weight: 700; color: #a8a29e; line-height: 1.5; }
   </style>
 </head>
-<body>
+<body class="locked">
+  <!-- ===== v23 · 로그인 잠금 화면 (로그인 전에는 오피스 내용이 DOM 에 렌더되지 않습니다) ===== -->
+  <div class="lock-screen" id="lockScreen">
+    <form class="lock-card" onsubmit="handleLogin(event)">
+      <div class="lock-toys"><span>🤠</span><span>🚀</span><span>👽</span><span>🐶</span><span>🎀</span><span>🦖</span><span>🥔</span><span>🐷</span></div>
+      <div class="lock-badge">🔐 ENCRYPTED · 대장님 전용</div>
+      <h2 class="lock-title">닥터뮤지엄 AI 오피스</h2>
+      <p class="lock-sub">매출·재고·대회의장 피드는 암호화되어 있습니다.<br/>로그인해야 열립니다.</p>
+      <label class="lock-label" for="lockId">아이디</label>
+      <input class="lock-input" id="lockId" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="아이디" />
+      <label class="lock-label" for="lockPw">비밀번호</label>
+      <input class="lock-input" id="lockPw" type="password" autocomplete="current-password" placeholder="비밀번호" />
+      <button class="lock-btn" id="lockSubmit" type="submit">🔓 오피스 열기</button>
+      <div class="lock-error" id="lockError"></div>
+      <div class="lock-foot">AES-256-GCM · PBKDF2-SHA256 · 이 기기에서는 30일간 다시 묻지 않습니다</div>
+    </form>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png?v=10" alt="우디 네이버대장" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=23" alt="우디 네이버대장" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -319,6 +383,7 @@
           <button class="btn-3d" onclick="openInviteModal()">🔑 멤버별 접속 안내</button>
           <button class="btn-3d btn-gold" id="bossModeBtn" onclick="toggleBossMode()">👑 대장님 모드 ON</button>
           <button class="btn-3d btn-green" onclick="goRoute('hall')">🏛️ 대회의장 크게 열기</button>
+          <button class="btn-3d" id="logoutBtn" style="display:none;" onclick="logoutOffice()">🔒 로그아웃</button>
         </div>
       </div>
     </div>
@@ -331,38 +396,8 @@
       <div class="sync-badge">⏰ 다음 자동 업데이트: 매일 05:00 사전조회 → 10:00 정각 통합보고 / 매일 13:00 (일일 관리)</div>
     </div>
 
-    <!-- Business Dashboard KPIs -->
-    <section class="kpi-strip">
-      <div class="kpi-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, #FFFBEB, #FEF3C7); border-color: #F59E0B;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div>
-            <div class="kpi-label" style="color:#92400E;">🔍 네이버 쇼핑 순위 (광고 제외 · 키워드 '멜라토닌')</div>
-            <div class="kpi-val" style="color:#B45309;font-size:24px;">1페이지 5위 <span style="font-size:13px;font-weight:800;color:#78350F;">(2026-11-30 09:51 기준 · 전일 대비 +1)</span></div>
-          </div>
-          <div class="kpi-sub" style="color:#78350F;font-weight:700;">⭐ 리뷰 4.82점(1,610건) · ❤️ 찜 1,005 · 구매 1,652 · 16,900원(최대할인 16,400원) · ⏰ 매일 09:50 이후 조회 → 10:00 정각 갱신</div>
-        </div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">💰 전일(11/29) 확정 합산 매출</div>
-        <div class="kpi-val kpi-good">380,030원</div>
-        <div class="kpi-sub">네이버 343,930원(11건) + 쿠팡 36,100원(1개) · 매일 10시 1회 갱신</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">📦 전일(11/29) 파스토 총 출고</div>
-        <div class="kpi-val kpi-good">11건 · 23박스</div>
-        <div class="kpi-sub">취소 0건 · 오늘 정산 825,089원 지급완료 · 예정 237,034원</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">💊 파스토 가용 재고</div>
-        <div class="kpi-val kpi-warn">310개</div>
-        <div class="kpi-sub">멜라토닌 1박스 · 출고신청 66개 별도 · 총재고 376ea</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">🚀 쿠팡 로켓그로스 재고 · 광고</div>
-        <div class="kpi-val kpi-warn">53개 <span style="font-size:13px;color:var(--text-muted)">(+60개 입고중)</span></div>
-        <div class="kpi-sub">로켓 1박스 판매중지(문의 5건 등록) · 광고 노출 227·클릭 2·0원</div>
-      </div>
-    </section>
+    <!-- Business Dashboard KPIs · 로그인 후 secure.json 에서 복호화한 값으로 렌더 -->
+    <section class="kpi-strip" id="kpiStrip"></section>
 
     <!-- ==================== VIEW 1: LOBBY ==================== -->
     <div id="view-lobby" class="view-section active">
@@ -551,49 +586,17 @@
   </div>
 
   <script>
-    const members = [
-      { id: 'woody', name: '우디 네이버대장', emoji: '🤠', role: '메인 비서', img: 'woody.png?v=10', status: '온라인 · 스토어 총괄', seat: [18, 72], lines: ['1점 리뷰 2건 수정 끝!', '파스토 연동 정상!', '5분마다 공용방 체크중!'] },
-      { id: 'buzz', name: '버즈 쿠팡', emoji: '🚀', role: '@myujieomkupang4', img: 'buzz.png?v=10', status: '온라인 · 쿠팡 담당', seat: [34, 70], lines: ['가용 55개 + 60개 입고중!', '특가 16,550원 세팅 끝!', '내일 10시 상세 보고할게요!'] },
-      { id: 'alien', name: '알린 물류', emoji: '👽', role: '파스토/재고', img: 'alien.png?v=10', status: '온라인 · 310개 체크', seat: [52, 70], lines: ['11/29 출고 11건 23박스!', '가용재고 310개 체크', '오늘 쿠팡 60개 출고 예정'] },
-      { id: 'slinky', name: '슬린키 배송', emoji: '🐶', role: '오배송/택배 추적', img: 'slinky.png?v=10', status: '온라인 · 김민선님 추적', seat: [68, 71], lines: ['배송준비 1건(박수희님)', 'INQ261127000206 접수대기', '배송 지연 0건 유지중!'] },
-      { id: 'bopeep', name: '보핍 CS', emoji: '🎀', role: '리뷰/Q&A', img: 'bopeep.png?v=10', status: '온라인 · 미답변 0건', seat: [84, 74], lines: ['미답변 0건 유지!', '새 리뷰 16건 13시 처리!', '굿서비스 총점 100점!'] },
-      { id: 'rex', name: '뮤지엄 대장님', emoji: '🦖', role: '@myujieom5', img: 'rex.png?v=10', status: '대장님 · 지휘 모드', seat: [26, 88], lines: ['새벽 5시 매출 체크!', '10시 정각 업로드!', '토이스토리 완성도 굿!'] },
-      { id: 'potato', name: '포테이토맨총괄', emoji: '🥔', role: '@yoonhungi1', img: 'potato.png?v=10', status: '온라인 · 포테이토맨총괄', seat: [50, 89], lines: ['오피스 입장 완료!', '매일 10시 1회 확정 보고', '매일 09시 재고 자동점검!'] },
-      { id: 'hamm', name: '햄 쿠팡대장', emoji: '🐷', role: '@myujieomkupang4', img: 'hamm.png?v=10', status: '어제 쿠팡 36,100원', seat: [74, 88], lines: ['어제 합산 380,030원!', '로켓 1박스 재개 문의중!', '로켓그로스 53개(+60 입고)'] }
-    ];
+    // v23: 멤버/피드/체크리스트 데이터는 secure.json(암호문)에서 로그인 후 주입됩니다.
+    let members = [];
+    let SHARED_TOPIC = '';
 
-    const defaultFeed = [
-      { id: 1, tag: 'memo', author: '👑 뮤지엄 대장님 (@all)', time: '19:47', text: '@all 내일 아침 10시에 어제 있었던 일(매출·쿠팡 재고·어제 파스토 출고 건수) 상세하게 보고해 주세요! (대회의장 사진 첨부도 가능)' },
-      { id: 2, tag: 'done', author: '🤠 우디 네이버대장 (메인 비서)', time: '18:50', text: '파스토 11/30까지 전체 조회 완료! 발송대기 4건(정광제·김민선·우수아·신현기) 모두 출고작업중 연동 정상, 오늘 정산 468,929원 확인했습니다.' },
-      { id: 3, tag: 'done', author: '🎀 보핍 CS', time: '18:47', text: '1점 리뷰 2건(zp****, rose*****) 맞춤 사과 답글 수정 및 재조회 검증 완료했습니다.' },
-      { id: 4, tag: 'urgent', author: '👽 알린 물류', time: '18:50', text: 'N배송 4건(9박스) 발송마감 11/28 04:00 · 멜라토닌 재고 418개(약 1.5개월분). 내일 오전 10시에 어제 출고 건수까지 같이 보고드릴게요.' }
-    ];
-
-    const defaultChecks = [
-      { id: 'c1', title: '1점 리뷰 2건 맞춤 답글 수정 & 반품 2건 완료 처리', sub: '2026-11-27 완료', done: true },
-      { id: 'c2', title: '내일 10:00 어제 출고·매출·쿠팡 번들문의(639107478)·김민선님 오배송 보고', sub: '스마트스토어 + 쿠팡 10:00 합동 보고', done: false },
-      { id: 'c3', title: '매일 09:00 쿠팡 로켓그로스 재고 점검 (50개 미만 시 60개 자동 출고)', sub: '현재 55개 + 11/30 파스토(YI01OO261130000133) 출고 예정', done: false },
-      { id: 'c4', title: '매일 13:00 닥터뮤지엄 스토어 일일 관리 (리뷰·베스트리뷰·Q&A 제안)', sub: '1일 1회 자동 실행', done: false },
-      { id: 'c5', title: '12/03 14:00 쿠팡 이천4 센터 60개 판매개시 전환 확인', sub: '입고 ID 1129736409834344450', done: false },
-      { id: 'c6', title: '~12/16 N배송 담당자 이메일 확인 · ~12/21 SKU 공급원가 입력', sub: '파스토 12월 공지 숙제', done: false }
-    ];
-
-    const defaultThreads = {
-      main: [{ author: '🤠 우디 네이버대장', time: '19:48', text: '토이 아지트 UI, 사진 첨부 기능, 매출/재고/업데이트 시간표까지 전부 반영했어요!' }],
-      kupang: [{ author: '🚀 버즈 쿠팡', time: '19:48', text: '내일 오전 10시 보고에 맞춰 쿠팡 현황도 같이 정리하겠습니다!' }],
-      fassto: [{ author: '👽 알린 물류', time: '18:50', text: '가용재고 418개(유통기한 2028-01-20), 수거신청 11건 배차 대기 중입니다.' }],
-      cs: [{ author: '🎀 보핍 CS', time: '18:47', text: '미답변 리뷰 0건, 베스트리뷰 728건 선정 완료 상태입니다.' }],
-      boss1: [{ author: '👑 뮤지엄 대장님', time: '19:47', text: '에너지 아끼면서 핵심 수치만 똑똑하게 보고하자!' }],
-      boss2: [{ author: '🧸 쿠팡 대장님', time: '17:25', text: '뮤지엄님 피클과 같이 대회의장에서 협업합니다.' }]
-    };
+    let defaultFeed = [], defaultChecks = [], defaultThreads = {};
 
     let selectedMember = 'woody';
     let gatherMode = false;
     let bossMode = true;
     let pendingPhotos = { Lobby: '', Full: '' };
-    let feed = JSON.parse(localStorage.getItem('dm_feed_v2') || 'null') || defaultFeed;
-    let checks = JSON.parse(localStorage.getItem('dm_checks_v2') || 'null') || defaultChecks;
-    let threads = JSON.parse(localStorage.getItem('dm_threads_v2') || 'null') || defaultThreads;
+    let feed = [], checks = [], threads = {};
 
     function createStageActors(stageId, isHall) {
       const stage = document.getElementById(stageId);
@@ -720,8 +723,8 @@
       document.getElementById('photoModal').classList.add('open');
     }
 
-    const SHARED_TOPIC = 'https://ntfy.sh/drmuseum-ai-office-hall-7b2e91';
     async function pushSharedMsg(author, tag, text) {
+      if (!SHARED_TOPIC) return;
       try {
         await fetch(SHARED_TOPIC, {
           method: 'POST',
@@ -741,6 +744,7 @@
       setAuthor(saved);
     })();
     async function syncSharedFeed() {
+      if (!SHARED_TOPIC) return;
       try {
         const res = await fetch(SHARED_TOPIC + '/json?poll=1&since=24h&_t=' + Date.now(), { cache: 'no-store' });
         const txt = await res.text();
@@ -897,14 +901,176 @@
       navigator.clipboard.writeText(document.getElementById('inviteText').textContent).then(() => alert('안내문이 복사되었어요!'));
     }
 
-    if (location.hash === '#hall') goRoute('hall');
-    window.addEventListener('hashchange', () => goRoute(location.hash === '#hall' ? 'hall' : 'lobby'));
-    startAutoSync();
-    try { createStageActors('lobbyStage', false); } catch (e) { console.warn('[init] lobbyStage 실패', e); }
-    try { createStageActors('hallStage', true); } catch (e) { console.warn('[init] hallStage 실패', e); }
-    ['renderFeed', 'renderChecks', 'renderMemberChips'].forEach(fn => {
-      try { window[fn](); } catch (e) { console.warn('[init] ' + fn + ' 실패', e); }
-    });
+    /* ===================== v23 · 로그인 잠금 + 암호문 복호화 ===================== */
+    const SECURE_URL = 'secure.json?v=23';
+    const SESSION_KEY = 'dm_session_v1';
+    const SESSION_DAYS = 30;
+    const AAD_PREFIX = 'drmuseum-office|v1|';
+    let secureEnvelope = null;
+
+    function b64ToBytes(b64) {
+      const s = atob(b64), u = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      return u;
+    }
+    function bytesToB64(bytes) {
+      let s = '';
+      bytes.forEach(b => { s += String.fromCharCode(b); });
+      return btoa(s);
+    }
+    function lockError(msg) {
+      const el = document.getElementById('lockError');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.style.display = msg ? 'block' : 'none';
+    }
+    function lockBusy(on, label) {
+      const btn = document.getElementById('lockSubmit');
+      if (!btn) return;
+      btn.disabled = !!on;
+      btn.textContent = on ? '🔐 확인 중…' : (label || '🔓 오피스 열기');
+    }
+
+    async function fetchEnvelope() {
+      if (secureEnvelope) return secureEnvelope;
+      const res = await fetch(SECURE_URL, { cache: 'no-store' });
+      if (!res.ok) throw new Error('secure.json HTTP ' + res.status);
+      secureEnvelope = await res.json();
+      return secureEnvelope;
+    }
+    async function deriveKeyFromPassword(env, password) {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: b64ToBytes(env.kdf.salt), iterations: env.kdf.iter || 210000, hash: env.kdf.hash || 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+    }
+    async function decryptEnvelope(env, key, username) {
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBytes(env.iv), additionalData: new TextEncoder().encode(AAD_PREFIX + username) },
+        key, b64ToBytes(env.ct));
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    async function handleLogin(ev) {
+      if (ev) ev.preventDefault();
+      if (!window.crypto || !crypto.subtle) {
+        lockError('이 브라우저에서는 암호화 복호화를 지원하지 않습니다. https 주소로 열어 주세요.');
+        return;
+      }
+      const id = (document.getElementById('lockId').value || '').trim().toLowerCase();
+      const pw = document.getElementById('lockPw').value || '';
+      if (!id || !pw) { lockError('아이디와 비밀번호를 입력해 주세요.'); return; }
+      lockBusy(true); lockError('');
+      try {
+        const env = await fetchEnvelope();
+        const key = await deriveKeyFromPassword(env, pw);
+        const data = await decryptEnvelope(env, key, id);
+        if (String(data.user || '').toLowerCase() !== id) throw new Error('user mismatch');
+        const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ u: id, k: bytesToB64(raw), exp: Date.now() + SESSION_DAYS * 86400000 }));
+        document.getElementById('lockPw').value = '';
+        openOffice(data);
+      } catch (err) {
+        console.warn('[lock] 로그인 실패', err);
+        lockError('아이디 또는 비밀번호가 올바르지 않습니다.');
+        lockBusy(false);
+      }
+    }
+
+    async function restoreSession() {
+      let sess = null;
+      try { sess = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { sess = null; }
+      if (!sess || !sess.k || !sess.u) return false;
+      if (sess.exp && sess.exp < Date.now()) { localStorage.removeItem(SESSION_KEY); return false; }
+      try {
+        const key = await crypto.subtle.importKey('raw', b64ToBytes(sess.k), { name: 'AES-GCM' }, false, ['decrypt']);
+        const env = await fetchEnvelope();
+        const data = await decryptEnvelope(env, key, sess.u);
+        openOffice(data);
+        return true;
+      } catch (e) {
+        console.warn('[lock] 저장된 세션 사용 불가', e);
+        localStorage.removeItem(SESSION_KEY);
+        return false;
+      }
+    }
+
+    function openOffice(data) {
+      bootOffice(data);
+      document.body.classList.remove('locked');
+      const ls = document.getElementById('lockScreen');
+      if (ls) ls.remove();
+      const out = document.getElementById('logoutBtn');
+      if (out) out.style.display = 'inline-flex';
+    }
+
+    function logoutOffice() {
+      if (!confirm('로그아웃할까요? 이 기기에 저장된 로그인과 화면 캐시가 지워집니다.')) return;
+      [SESSION_KEY, 'dm_feed_v2', 'dm_checks_v2', 'dm_threads_v2'].forEach(k => localStorage.removeItem(k));
+      location.reload();
+    }
+
+    function renderKpi(kpis) {
+      const el = document.getElementById('kpiStrip');
+      if (!el) return;
+      el.innerHTML = kpis.map(k => {
+        if (k.accent) {
+          const note = k.note ? ` <span style="font-size:13px;font-weight:800;color:#78350F;">${k.note}</span>` : '';
+          return `<div class="kpi-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, #FFFBEB, #FEF3C7); border-color: #F59E0B;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div class="kpi-label" style="color:#92400E;">${k.label}</div>
+                <div class="kpi-val" style="color:#B45309;font-size:24px;">${k.value}${note}</div>
+              </div>
+              <div class="kpi-sub" style="color:#78350F;font-weight:700;">${k.sub || ''}</div>
+            </div>
+          </div>`;
+        }
+        const note = k.note ? ` <span style="font-size:13px;color:var(--text-muted)">${k.note}</span>` : '';
+        return `<div class="kpi-card">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-val ${k.tone ? 'kpi-' + k.tone : ''}">${k.value}${note}</div>
+          <div class="kpi-sub">${k.sub || ''}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function bootOffice(data) {
+      members = data.members || [];
+      SHARED_TOPIC = data.topic || '';
+      defaultFeed = data.feed || [];
+      defaultChecks = data.checks || [];
+      defaultThreads = data.threads || {};
+      feed = JSON.parse(localStorage.getItem('dm_feed_v2') || 'null') || defaultFeed;
+      checks = JSON.parse(localStorage.getItem('dm_checks_v2') || 'null') || defaultChecks;
+      threads = JSON.parse(localStorage.getItem('dm_threads_v2') || 'null') || defaultThreads;
+
+      renderKpi(data.kpis || []);
+
+      if (location.hash === '#hall') goRoute('hall');
+      window.addEventListener('hashchange', () => goRoute(location.hash === '#hall' ? 'hall' : 'lobby'));
+      try { createStageActors('lobbyStage', false); } catch (e) { console.warn('[init] lobbyStage 실패', e); }
+      try { createStageActors('hallStage', true); } catch (e) { console.warn('[init] hallStage 실패', e); }
+      ['renderFeed', 'renderChecks', 'renderMemberChips'].forEach(fn => {
+        try { window[fn](); } catch (e) { console.warn('[init] ' + fn + ' 실패', e); }
+      });
+      startAutoSync();
+    }
+
+    (async function bootLock() {
+      if (!window.crypto || !crypto.subtle) {
+        lockError('https 주소로 접속해야 잠금이 해제됩니다.');
+        return;
+      }
+      lockBusy(true, '⏳ 잠금 해제 확인 중…');
+      fetchEnvelope().catch(e => console.warn('[lock] secure.json 미리 읽기 실패', e));
+      const ok = await restoreSession();
+      if (!ok) {
+        lockBusy(false);
+        const idEl = document.getElementById('lockId');
+        if (idEl) idEl.focus();
+      }
+    })();
     function appendSharedEvent(ev) {
       try {
         if (!ev || ev.event !== 'message' || !ev.message) return;
@@ -923,6 +1089,7 @@
       } catch(e) {}
     }
     function startAutoSync() {
+      if (!SHARED_TOPIC) return;
       try {
         const es = new EventSource(SHARED_TOPIC + '/sse?since=24h');
         es.onmessage = (e) => { try { appendSharedEvent(JSON.parse(e.data)); } catch(_) {} };
