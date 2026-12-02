@@ -238,6 +238,21 @@
       max-width: 280px; width: 100%; border-radius: 12px; border: 1.5px solid var(--border);
       cursor: zoom-in; margin-top: 4px;
     }
+    /* v24 · 파일 첨부 카드 */
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 9px; margin-top: 6px;
+      padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 12px;
+      background: var(--surface-soft); font-size: 12.5px; font-weight: 700;
+      color: var(--text); text-decoration: none; max-width: 100%;
+    }
+    a.file-chip:hover { background: #EEF2FF; border-color: #A5B4FC; }
+    .file-chip .file-ico { font-size: 20px; line-height: 1; }
+    .file-meta { display: block; color: var(--text-muted); font-weight: 600; font-size: 11.5px; }
+    .photo-preview-bar .file-ico-box {
+      width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
+      font-size: 26px; background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    }
+    .attach-hint { font-size: 11px; color: var(--text-muted); font-weight: 600; }
 
     /* Mention Chips & Composer with Photo Upload */
     .mention-chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -445,17 +460,19 @@
               <button class="mention-chip" onclick="insertMention('@알린물류 ', 'msgInputLobby')">@알린물류</button>
               <button class="mention-chip" onclick="insertMention('@보핍CS ', 'msgInputLobby')">@보핍CS</button>
             <button class="mention-chip" onclick="insertMention('@포테이토맨총괄 ', 'msgInputLobby')">@포테이토맨총괄</button>
+            <button class="mention-chip" onclick="insertMention('@버즈오픈마켓 ', 'msgInputLobby')">@버즈오픈마켓</button>
             </div>
             <div class="composer-box">
               <div class="photo-preview-bar" id="previewBarLobby">
                 <img id="previewImgLobby" src="" alt="첨부 사진" />
-                <span style="font-size:12px;font-weight:700;flex:1;">사진이 첨부되었어요</span>
+                <span id="previewInfoLobby" style="font-size:12px;font-weight:700;flex:1;">사진 또는 파일이 첨부되었어요</span>
                 <button class="btn-3d" onclick="clearPhoto('Lobby')">삭제</button>
               </div>
               <div class="composer-row">
                 <select id="msgAuthorLobby" onchange="setAuthor(this.value)">
                   <option value="👑 뮤지엄 대장님">👑 뮤지엄 대장님</option>
                   <option value="🐷 햄 쿠팡대장">🐷 햄 쿠팡대장</option>
+                  <option value="🚀 버즈 오픈마켓">🚀 버즈 오픈마켓</option>
                   <option value="🥔 포테이토맨총괄">🥔 포테이토맨총괄</option>
                   <option value="🤠 우디 네이버대장">🤠 우디 네이버대장</option>
                 </select>
@@ -465,11 +482,12 @@
                   <option value="next">🌙 다음 출근때</option>
                   <option value="done">✅ 보고</option>
                 </select>
-                <input id="msgInputLobby" type="text" placeholder="보고 또는 전체 지시를 입력하세요. (📷 사진 첨부 가능)" onkeydown="if(event.key==='Enter') addHallMessage('Lobby')" />
-                <input id="fileInputLobby" type="file" accept="image/*" style="display:none" onchange="handlePhoto(event, 'Lobby')" />
-                <button class="btn-3d" onclick="document.getElementById('fileInputLobby').click()">📷</button>
-                <button class="btn-3d btn-blue" onclick="addHallMessage('Lobby')">전송</button>
+                <input id="msgInputLobby" type="text" placeholder="보고 또는 전체 지시를 입력하세요. (📎 사진·파일 첨부 가능)" onkeydown="if(event.key==='Enter') addHallMessage('Lobby')" />
+                <input id="fileInputLobby" type="file" style="display:none" onchange="handleAttach(event, 'Lobby')" />
+                <button class="btn-3d" title="사진·파일 첨부 (2MB 이하)" onclick="document.getElementById('fileInputLobby').click()">📎</button>
+                <button class="btn-3d btn-blue" id="sendBtnLobby" onclick="addHallMessage('Lobby')">전송</button>
               </div>
+              <div class="attach-hint">📎 사진·PDF·엑셀·문서·압축파일 모두 첨부 가능 · 파일당 2MB 이하 · 공용 서버 보관 3시간</div>
             </div>
           </div>
 
@@ -527,13 +545,14 @@
             <div class="composer-box">
               <div class="photo-preview-bar" id="previewBarFull">
                 <img id="previewImgFull" src="" alt="첨부 사진" />
-                <span style="font-size:12px;font-weight:700;flex:1;">사진이 첨부되었어요</span>
+                <span id="previewInfoFull" style="font-size:12px;font-weight:700;flex:1;">사진 또는 파일이 첨부되었어요</span>
                 <button class="btn-3d" onclick="clearPhoto('Full')">삭제</button>
               </div>
               <div class="composer-row">
                 <select id="msgAuthorFull" onchange="setAuthor(this.value)">
                   <option value="👑 뮤지엄 대장님">👑 뮤지엄 대장님</option>
                   <option value="🐷 햄 쿠팡대장">🐷 햄 쿠팡대장</option>
+                  <option value="🚀 버즈 오픈마켓">🚀 버즈 오픈마켓</option>
                   <option value="🥔 포테이토맨총괄">🥔 포테이토맨총괄</option>
                   <option value="🤠 우디 네이버대장">🤠 우디 네이버대장</option>
                 </select>
@@ -543,11 +562,12 @@
                   <option value="next">🌙 다음 출근때</option>
                   <option value="done">✅ 보고</option>
                 </select>
-                <input id="msgInputFull" type="text" placeholder="대회의장에 지시 또는 📷 사진을 올리세요..." onkeydown="if(event.key==='Enter') addHallMessage('Full')" />
-                <input id="fileInputFull" type="file" accept="image/*" style="display:none" onchange="handlePhoto(event, 'Full')" />
-                <button class="btn-3d" onclick="document.getElementById('fileInputFull').click()">📷</button>
-                <button class="btn-3d btn-blue" onclick="addHallMessage('Full')">전송</button>
+                <input id="msgInputFull" type="text" placeholder="대회의장에 지시 또는 📎 사진·파일을 올리세요..." onkeydown="if(event.key==='Enter') addHallMessage('Full')" />
+                <input id="fileInputFull" type="file" style="display:none" onchange="handleAttach(event, 'Full')" />
+                <button class="btn-3d" title="사진·파일 첨부 (2MB 이하)" onclick="document.getElementById('fileInputFull').click()">📎</button>
+                <button class="btn-3d btn-blue" id="sendBtnFull" onclick="addHallMessage('Full')">전송</button>
               </div>
+              <div class="attach-hint">📎 사진·PDF·엑셀·문서·압축파일 모두 첨부 가능 · 파일당 2MB 이하 · 공용 서버 보관 3시간</div>
             </div>
             <div class="mention-chips">
               <button class="mention-chip all-chip" onclick="insertMention('@all ', 'msgInputFull')">@all 전체</button>
@@ -556,6 +576,7 @@
               <button class="mention-chip" onclick="insertMention('@알린물류 ', 'msgInputFull')">@알린물류</button>
               <button class="mention-chip" onclick="insertMention('@보핍CS ', 'msgInputFull')">@보핍CS</button>
               <button class="mention-chip" onclick="insertMention('@포테이토맨총괄 ', 'msgInputFull')">@포테이토맨총괄</button>
+              <button class="mention-chip" onclick="insertMention('@버즈오픈마켓 ', 'msgInputFull')">@버즈오픈마켓</button>
             </div>
             <div class="feed-list" id="feedListFull"></div>
           </div>
@@ -595,7 +616,8 @@
     let selectedMember = 'woody';
     let gatherMode = false;
     let bossMode = true;
-    let pendingPhotos = { Lobby: '', Full: '' };
+    let pendingFiles = { Lobby: null, Full: null };
+    const MAX_FILE_BYTES = 2000000; // ntfy.sh 무료 첨부 한도 실측값(2MB)
     let feed = [], checks = [], threads = {};
 
     function createStageActors(stageId, isHall) {
@@ -702,21 +724,66 @@
       el.focus();
     }
 
-    function handlePhoto(e, scope) {
+    /* ===== v24 · 사진/파일 첨부 ===== */
+    function humanSize(bytes) {
+      if (bytes === undefined || bytes === null) return '';
+      if (bytes < 1024) return bytes + 'B';
+      if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + 'KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + 'MB';
+    }
+    function isImageFile(f) {
+      if (!f) return false;
+      return String(f.type || '').startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name || '');
+    }
+    function fileIcon(name) {
+      const ext = String(name || '').split('.').pop().toLowerCase();
+      if (ext === 'pdf') return '📕';
+      if (['xls', 'xlsx', 'csv'].includes(ext)) return '📊';
+      if (['doc', 'docx', 'hwp', 'hwpx', 'txt', 'rtf'].includes(ext)) return '📄';
+      if (['ppt', 'pptx'].includes(ext)) return '📽️';
+      if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return '🗜️';
+      if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return '🖼️';
+      return '📎';
+    }
+    function escHtml(s) {
+      return String(s === undefined || s === null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function handleAttach(e, scope) {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        pendingPhotos[scope] = ev.target.result;
-        document.getElementById('previewImg' + scope).src = ev.target.result;
-        document.getElementById('previewBar' + scope).classList.add('show');
-      };
-      reader.readAsDataURL(file);
+      if (file.size > MAX_FILE_BYTES) {
+        alert('파일이 너무 커요 (' + humanSize(file.size) + ').\n한 파일당 ' + humanSize(MAX_FILE_BYTES) + '까지 공유할 수 있어요.');
+        e.target.value = '';
+        return;
+      }
+      pendingFiles[scope] = file;
+      const img = document.getElementById('previewImg' + scope);
+      const info = document.getElementById('previewInfo' + scope);
+      const isImg = isImageFile(file);
+      document.getElementById('previewBar' + scope).classList.add('show');
+      if (info) info.textContent = (isImg ? '🖼️' : fileIcon(file.name)) + ' ' + file.name + ' · ' + humanSize(file.size);
+      if (isImg) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          if (pendingFiles[scope] !== file) return;
+          img.src = ev.target.result;
+          img.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        img.removeAttribute('src');
+        img.style.display = 'none';
+      }
     }
     function clearPhoto(scope) {
-      pendingPhotos[scope] = '';
-      document.getElementById('fileInput' + scope).value = '';
+      pendingFiles[scope] = null;
+      const input = document.getElementById('fileInput' + scope);
+      if (input) input.value = '';
       document.getElementById('previewBar' + scope).classList.remove('show');
+      const img = document.getElementById('previewImg' + scope);
+      if (img) { img.removeAttribute('src'); img.style.display = 'block'; }
     }
     function zoomPhoto(src) {
       document.getElementById('zoomImg').src = src;
@@ -731,6 +798,37 @@
           body: JSON.stringify({ sender: author, tag, text })
         });
       } catch(e) {}
+    }
+
+    /* 파일 전송: ntfy.sh 에 PUT(본문=파일) + Filename/Message 헤더로 올리고 attachment URL 을 받는다 */
+    function asciiFileName(name) {
+      const dot = String(name).lastIndexOf('.');
+      const ext = dot > -1 ? String(name).slice(dot).replace(/[^.\w]/g, '').slice(0, 12) : '';
+      const base = (dot > -1 ? String(name).slice(0, dot) : String(name))
+        .replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'file';
+      return base + ext;
+    }
+    function asciiJSON(obj) {
+      // HTTP 헤더에는 비ASCII 문자를 넣을 수 없어 \uXXXX 로 이스케이프한다 (JSON.parse 는 그대로 복원)
+      return JSON.stringify(obj).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+    }
+    async function pushSharedFile(file, author, tag, text) {
+      if (!SHARED_TOPIC) throw new Error('공용 채널 주소가 없습니다');
+      const payload = { sender: author, tag, text, file: { name: file.name, size: file.size, type: file.type || 'application/octet-stream' } };
+      const res = await fetch(SHARED_TOPIC, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Filename': asciiFileName(file.name),
+          'Message': asciiJSON(payload)
+        }
+      });
+      if (!res.ok) {
+        let detail = '';
+        try { const j = await res.json(); detail = j.error || ''; } catch(e) {}
+        throw new Error('HTTP ' + res.status + (detail ? ' · ' + detail : ''));
+      }
+      return res.json();
     }
     function setAuthor(val) {
       localStorage.setItem('dm_author', val);
@@ -757,13 +855,21 @@
             const p = JSON.parse(ev.message);
             const dt = new Date(ev.time * 1000);
             const hhmm = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
-            shared.push({ id: ev.id, ntfyId: ev.id, ts: ev.time || 0, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || '', photo: '' });
+            const att = ev.attachment ? {
+              url: ev.attachment.url || '',
+              name: (p.file && p.file.name) || ev.attachment.name || 'file',
+              size: ev.attachment.size || (p.file && p.file.size) || 0,
+              type: ev.attachment.type || (p.file && p.file.type) || '',
+              expires: ev.attachment.expires || 0
+            } : null;
+            shared.push({ id: ev.id, ntfyId: ev.id, ts: ev.time || 0, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || '', photo: '', file: att });
           } catch(e) {}
         }
         if (shared.length) {
+          const keyOf = x => (x.author || '') + '|' + (x.text || '') + '|' + ((x.file && x.file.name) || '');
           const seen = new Set(feed.map(x => x.ntfyId).filter(Boolean));
-          const seenText = new Set(feed.map(x => (x.author || '') + '|' + (x.text || '')));
-          const added = shared.filter(x => !seen.has(x.ntfyId) && !seenText.has((x.author || '') + '|' + (x.text || '')));
+          const seenText = new Set(feed.map(keyOf));
+          const added = shared.filter(x => !seen.has(x.ntfyId) && !seenText.has(keyOf(x)));
           if (added.length) {
             feed = [...added.reverse(), ...feed];
             localStorage.setItem('dm_feed_v2', JSON.stringify(feed));
@@ -778,20 +884,59 @@
       } catch(e) {}
     }
 
-    function addHallMessage(scope) {
+    async function addHallMessage(scope) {
       const input = document.getElementById('msgInput' + scope);
       const tag = document.getElementById('msgTag' + scope).value;
       const text = input.value.trim();
-      const photo = pendingPhotos[scope];
-      if (!text && !photo) return;
-      const msgText = text || '📷 사진을 공유했습니다.';
+      const file = pendingFiles[scope];
+      if (!text && !file) return;
       const author = (document.getElementById('msgAuthor' + scope) && document.getElementById('msgAuthor' + scope).value) || '👑 뮤지엄 대장님';
-      feed.unshift({ id: Date.now(), tag, author, time: nowHM(), text: msgText, photo });
+      const sendBtn = document.getElementById('sendBtn' + scope);
+
+      if (file) {
+        if (!SHARED_TOPIC) { alert('공용 채널 주소가 없어 파일을 올릴 수 없어요.'); return; }
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '⏫ 올리는 중…'; }
+        try {
+          const res = await pushSharedFile(file, author, tag, text);
+          const att = (res && res.attachment) || {};
+          feed.unshift({
+            id: res.id || Date.now(), ntfyId: res.id, ts: Date.now() / 1000,
+            tag, author, time: nowHM(),
+            text: text || '📎 ' + file.name + ' 파일을 공유했습니다.',
+            photo: '',
+            file: { url: att.url || '', name: file.name, size: att.size || file.size, type: att.type || file.type, expires: att.expires || 0 }
+          });
+        } catch (e) {
+          console.warn('[upload] 파일 전송 실패', e);
+          alert('파일 전송에 실패했어요.\n' + e.message + '\n\n파일은 2MB 이하만 공유할 수 있어요.');
+          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '전송'; }
+          return;
+        }
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '전송'; }
+      } else {
+        feed.unshift({ id: Date.now(), tag, author, time: nowHM(), text, photo: '' });
+        pushSharedMsg(author, tag, text);
+      }
       localStorage.setItem('dm_feed_v2', JSON.stringify(feed));
-      pushSharedMsg(author, tag, msgText);
       input.value = '';
       clearPhoto(scope);
       renderFeed();
+    }
+
+    function renderAttachment(item) {
+      if (item.photo) return `<img class="feed-photo" src="${item.photo}" onclick="zoomPhoto(this.src)" />`;
+      const f = item.file;
+      if (!f || !f.url) return '';
+      const expired = f.expires && (Date.now() / 1000 > f.expires);
+      if (isImageFile({ type: f.type || '', name: f.name || '' })) {
+        if (expired) return `<div class="file-chip"><span class="file-ico">🖼️</span><span>${escHtml(f.name)}<span class="file-meta">${humanSize(f.size)} · 보관 만료(3시간)</span></span></div>`;
+        return `<img class="feed-photo" src="${f.url}" alt="${escHtml(f.name)}" onclick="zoomPhoto(this.src)" />
+          <div class="file-meta" style="margin-top:3px;">🖼️ ${escHtml(f.name)} · ${humanSize(f.size)}</div>`;
+      }
+      const label = `<span class="file-ico">${fileIcon(f.name)}</span><span>${escHtml(f.name)}<span class="file-meta">${humanSize(f.size)} · ${expired ? '보관 만료(3시간)' : '다운로드'}</span></span>`;
+      return expired
+        ? `<div class="file-chip">${label}</div>`
+        : `<a class="file-chip" href="${f.url}" target="_blank" rel="noopener">${label}</a>`;
     }
 
     function renderFeed() {
@@ -803,7 +948,7 @@
           done: ['tag-done', '✅ 완료 보고']
         };
         const [cls, label] = tagMap[item.tag] || ['tag-done', '보고'];
-        const imgHtml = item.photo ? `<img class="feed-photo" src="${item.photo}" onclick="zoomPhoto(this.src)" />` : '';
+        const imgHtml = renderAttachment(item);
         return `
           <div class="feed-item ${item.tag === 'memo' ? 'all-memo' : ''}">
             <div class="feed-meta">
@@ -892,7 +1037,7 @@
 `[🧸 닥터뮤지엄 3D AI 오피스 접속 안내]
 주소: ${location.href}
 🔐 접속 아이디·비밀번호: 대장님께 따로 받아 주세요 (로그인해야 열립니다)
-참여 멤버: 뮤지엄 대장님(@myujieom5) · 뮤지엄쿠팡님(@myujieomkupang4)
+참여 멤버: 뮤지엄 대장님(@myujieom5) · 뮤지엄쿠팡님(@myujieomkupang4) · 뮤지엄오픈마켓님(@myujieomopeunmake7)
 ⏰ 보고 규칙: 매일 아침 10시에 어제 매출·쿠팡 재고·파스토 출고 건수를 상세 보고!
 ⚡ 에너지 절약: 불필요한 반복 접속 금지, 정해진 시간에만 1회 동기화합니다.`;
       document.getElementById('inviteModal').classList.add('open');
@@ -903,7 +1048,7 @@
     }
 
     /* ===================== v23 · 로그인 잠금 + 암호문 복호화 ===================== */
-    const SECURE_URL = 'secure.json?v=23';
+    const SECURE_URL = 'secure.json?v=24';
     const SESSION_KEY = 'dm_session_v1';
     const SESSION_DAYS = 30;
     const AAD_PREFIX = 'drmuseum-office|v1|';
@@ -1080,10 +1225,18 @@
         const hhmm = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
         const sender = p.sender || '👑 뮤지엄 대장님';
         const text = p.text || '';
+        const att = ev.attachment ? {
+          url: ev.attachment.url || '',
+          name: (p.file && p.file.name) || ev.attachment.name || 'file',
+          size: ev.attachment.size || (p.file && p.file.size) || 0,
+          type: ev.attachment.type || (p.file && p.file.type) || '',
+          expires: ev.attachment.expires || 0
+        } : null;
         const seenId = feed.some(x => x.ntfyId === ev.id);
-        const seenText = feed.some(x => (x.author || '') + '|' + (x.text || '') === sender + '|' + text);
+        const keyOf = x => (x.author || '') + '|' + (x.text || '') + '|' + ((x.file && x.file.name) || '');
+        const seenText = feed.some(x => keyOf(x) === sender + '|' + text + '|' + ((att && att.name) || ''));
         if (!seenId && !seenText) {
-          feed.unshift({ id: ev.id, ntfyId: ev.id, tag: p.tag || 'memo', author: sender, time: hhmm, text, photo: '' });
+          feed.unshift({ id: ev.id, ntfyId: ev.id, tag: p.tag || 'memo', author: sender, time: hhmm, text, photo: '', file: att });
           localStorage.setItem('dm_feed_v2', JSON.stringify(feed));
           renderFeed();
         }
