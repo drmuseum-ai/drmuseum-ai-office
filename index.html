@@ -862,7 +862,7 @@
               type: ev.attachment.type || (p.file && p.file.type) || '',
               expires: ev.attachment.expires || 0
             } : null;
-            shared.push({ id: ev.id, ntfyId: ev.id, ts: ev.time || 0, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || '', photo: '', file: att });
+            shared.push({ id: ev.id, ntfyId: ev.id, ts: ev.time || 0, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : ''), photo: '', file: att });
           } catch(e) {}
         }
         if (shared.length) {
@@ -899,13 +899,18 @@
         try {
           const res = await pushSharedFile(file, author, tag, text);
           const att = (res && res.attachment) || {};
-          feed.unshift({
-            id: res.id || Date.now(), ntfyId: res.id, ts: Date.now() / 1000,
-            tag, author, time: nowHM(),
-            text: text || '📎 ' + file.name + ' 파일을 공유했습니다.',
-            photo: '',
-            file: { url: att.url || '', name: file.name, size: att.size || file.size, type: att.type || file.type, expires: att.expires || 0 }
-          });
+          // 이미 SSE 실시간 수신으로 들어온 경우 중복해서 넣지 않는다
+          const alreadyIn = feed.some(x => (res.id && x.ntfyId === res.id) ||
+            (x.author === author && x.file && x.file.name === file.name && (x.text || '') === (text || '')));
+          if (!alreadyIn) {
+            feed.unshift({
+              id: res.id || Date.now(), ntfyId: res.id, ts: Date.now() / 1000,
+              tag, author, time: nowHM(),
+              text: text || '📎 ' + file.name + ' 파일을 공유했습니다.',
+              photo: '',
+              file: { url: att.url || '', name: file.name, size: att.size || file.size, type: att.type || file.type, expires: att.expires || 0 }
+            });
+          }
         } catch (e) {
           console.warn('[upload] 파일 전송 실패', e);
           alert('파일 전송에 실패했어요.\n' + e.message + '\n\n파일은 2MB 이하만 공유할 수 있어요.');
@@ -1224,7 +1229,6 @@
         const dt = new Date(ev.time * 1000);
         const hhmm = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
         const sender = p.sender || '👑 뮤지엄 대장님';
-        const text = p.text || '';
         const att = ev.attachment ? {
           url: ev.attachment.url || '',
           name: (p.file && p.file.name) || ev.attachment.name || 'file',
@@ -1232,6 +1236,7 @@
           type: ev.attachment.type || (p.file && p.file.type) || '',
           expires: ev.attachment.expires || 0
         } : null;
+        const text = p.text || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : '');
         const seenId = feed.some(x => x.ntfyId === ev.id);
         const keyOf = x => (x.author || '') + '|' + (x.text || '') + '|' + ((x.file && x.file.name) || '');
         const seenText = feed.some(x => keyOf(x) === sender + '|' + text + '|' + ((att && att.name) || ''));
