@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex, nofollow" />
+<title>v25 drop test</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  iframe { width: 100vw; height: 100vh; border: 0; display: block; }
+  #result { position: fixed; left: -9999px; top: 0; white-space: pre; font: 12px monospace; }
+</style>
+</head>
+<body>
+<iframe id="office" src="../index.html?v=25#hall"></iframe>
+<pre id="result">pending</pre>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var scope = params.get('scope') || 'Full';
+  var phase = params.get('phase') || 'drop';
+  var frame = document.getElementById('office');
+  function report(o) { document.getElementById('result').textContent = JSON.stringify(o); }
+  function pngBytes() {
+    var c = document.createElement('canvas');
+    c.width = 240; c.height = 160;
+    var g = c.getContext('2d');
+    g.fillStyle = '#16a34a'; g.fillRect(0, 0, 240, 160);
+    g.fillStyle = '#ffffff'; g.font = 'bold 20px sans-serif';
+    g.fillText('v25 drop', 22, 88);
+    var b64 = c.toDataURL('image/png').split(',')[1];
+    var bin = atob(b64), a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
+  frame.addEventListener('load', function () {
+    setTimeout(function () {
+      try { run(); } catch (e) { report({ error: String((e && e.stack) || e) }); }
+    }, 1800);
+  });
+  function run() {
+    var w = frame.contentWindow, d = frame.contentDocument;
+    var zone = d.querySelector('.drop-zone[data-scope="' + scope + '"]');
+    var out = { scope: scope, phase: phase, url: w.location.href };
+    if (!zone) { out.error = 'zone not found'; report(out); return; }
+    var dt = new w.DataTransfer();
+    dt.items.add(new w.File([pngBytes()], '드래그테스트.png', { type: 'image/png' }));
+    dt.items.add(new w.File(['drag and drop test'], 'v25-drag-test.txt', { type: 'text/plain' }));
+    dt.items.add(new w.File([new w.Uint8Array(2048)], '재고현황.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    function ev(t) { return new w.DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt }); }
+    zone.dispatchEvent(ev('dragenter'));
+    zone.dispatchEvent(ev('dragover'));
+    var ov = zone.querySelector('.drop-overlay');
+    var cs = w.getComputedStyle(ov);
+    out.during = {
+      draggingClass: zone.classList.contains('dragging'),
+      overlayVisibility: cs.visibility,
+      overlayOpacity: cs.opacity,
+      overlayTitle: ov.querySelector('.drop-title').textContent,
+      dropEffect: dt.dropEffect
+    };
+    if (phase !== 'overlay') {
+      zone.dispatchEvent(ev('drop'));
+      var items = [].map.call(d.querySelectorAll('#previewList' + scope + ' .preview-item'), function (el) {
+        var img = el.querySelector('img.preview-thumb');
+        return {
+          name: el.querySelector('.preview-name').textContent.trim(),
+          meta: el.querySelector('.preview-meta').textContent.trim(),
+          thumb: img ? String(img.getAttribute('src') || '').slice(0, 22) : null
+        };
+      });
+      var qlen = -1;
+      try { qlen = w.eval('pendingFiles["' + scope + '"].length'); } catch (e) { qlen = String(e); }
+      out.after = {
+        draggingClass: zone.classList.contains('dragging'),
+        barShown: d.getElementById('previewBar' + scope).classList.contains('show'),
+        items: items,
+        queueLen: qlen,
+        inputFocused: d.activeElement && d.activeElement.id
+      };
+    }
+    var anchor = d.getElementById('previewBar' + scope) || d.getElementById('msgInput' + scope);
+    if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ block: 'center' });
+    report(out);
+  }
+})();
+</script>
+</body>
+</html>
