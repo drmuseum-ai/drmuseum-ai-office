@@ -81,6 +81,34 @@
     var anchor = d.getElementById('previewBar' + scope) || d.getElementById('msgInput' + scope);
     if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ block: 'center' });
     report(out);
+    if (phase === 'send') { sendTest(w, d, scope, out); }
+  }
+  /* 전송 테스트: 실제 대회의장이 아닌 임시 ntfy 토픽으로 바꿔 업로드·피드 반영까지 검증한다 */
+  function sendTest(w, d, scope, out) {
+    var tmp = 'https://ntfy.sh/drmuseum-v25-selftest-' + (params.get('topic') || 'x1');
+    try { w.eval('SHARED_TOPIC = ' + JSON.stringify(tmp)); } catch (e) { out.topicError = String(e); }
+    var input = d.getElementById('msgInput' + scope);
+    input.value = 'v25 다중 파일 전송 테스트';
+    d.getElementById('sendBtn' + scope).click();
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      var left = -1;
+      try { left = w.eval('pendingFiles["' + scope + '"].length'); } catch (e) { left = String(e); }
+      var btn = d.getElementById('sendBtn' + scope);
+      if ((left === 0) || tries > 60) {
+        clearInterval(timer);
+        var first = null;
+        try { first = w.eval('JSON.stringify(feed[0] || null)'); } catch (e) { first = String(e); }
+        out.send = {
+          topic: tmp, waitMs: tries * 300, pendingLeft: left,
+          btnText: btn ? btn.textContent : null, inputValue: input.value,
+          feedLen: (function () { try { return w.eval('feed.length'); } catch (e) { return String(e); } })(),
+          firstItem: first
+        };
+        report(out);
+      }
+    }, 300);
   }
 })();
 </script>
