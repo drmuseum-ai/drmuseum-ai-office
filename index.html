@@ -140,14 +140,14 @@
       position: relative;
       width: 100%;
       height: 400px;
-      background: url('room-bg.jpg?v=25') center bottom / cover no-repeat;
+      background: url('room-bg.jpg?v=26') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
     .andy-stage.hall-stage {
       height: 450px;
-      background: url('hall-bg.jpg?v=25') center bottom / cover no-repeat;
+      background: url('hall-bg.jpg?v=26') center bottom / cover no-repeat;
     }
 
     .wood-floor-lines { display: none; }
@@ -278,6 +278,47 @@
     .preview-name { font-size: 12px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .preview-meta { font-size: 11px; font-weight: 600; color: var(--text-muted); }
     .preview-x { border: 1px solid var(--border); background: #fff; border-radius: 999px; width: 22px; height: 22px; cursor: pointer; font-size: 12px; line-height: 1; flex: 0 0 auto; }
+
+    /* ===== v26 · 대회의장 메시지·키워드 검색 ===== */
+    .feed-search {
+      display: flex; align-items: center; gap: 8px;
+      background: #fff; border: 1.5px solid var(--border); border-bottom-width: 3px;
+      border-radius: 14px; padding: 7px 10px 7px 12px;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .feed-search:focus-within { border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.14); }
+    .feed-search .fs-ico { font-size: 15px; line-height: 1; flex: 0 0 auto; }
+    .feed-search input {
+      flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 3px 0;
+      font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--text);
+    }
+    .feed-search input::placeholder { color: #a8a29e; font-weight: 600; }
+    .fs-count {
+      flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #166534;
+      background: var(--primary-soft); border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+    }
+    .fs-count.active { color: #92400e; background: #fef3c7; }
+    .fs-clear {
+      flex: 0 0 auto; display: none; align-items: center; justify-content: center;
+      width: 22px; height: 22px; padding: 0; border-radius: 999px; cursor: pointer;
+      border: 1.5px solid var(--border); background: #fff; color: var(--text-muted);
+      font-size: 11px; font-weight: 900; line-height: 1;
+    }
+    .fs-clear.show { display: inline-flex; }
+    .fs-clear:hover { background: var(--urgent-soft); border-color: #fca5a5; color: var(--urgent); }
+    mark.hl { background: #fde68a; color: #713f12; border-radius: 5px; padding: 0 2px; font-weight: 900; }
+    .feed-item.hit { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.13); }
+    .feed-empty {
+      border: 1.5px dashed var(--border); border-radius: 16px; background: #fffdf8;
+      padding: 26px 18px; text-align: center; color: var(--text-muted);
+    }
+    .feed-empty .fe-ico { font-size: 30px; line-height: 1; margin-bottom: 6px; }
+    .feed-empty .fe-title { font-size: 13.5px; font-weight: 900; color: var(--text); }
+    .feed-empty .fe-sub { font-size: 11.5px; font-weight: 600; margin-top: 3px; }
+    @media (max-width: 600px) {
+      .feed-search input { font-size: 12.5px; }
+      .fs-count { font-size: 10.5px; padding: 2px 7px; }
+    }
 
     /* Mention Chips & Composer with Photo Upload */
     .mention-chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -411,7 +452,7 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png?v=25" alt="우디 네이버대장" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=26" alt="우디 네이버대장" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -419,7 +460,7 @@
         </div>
         <div class="topbar-actions">
           <span class="pill-live"><span class="dot-pulse"></span> 8/8 온라인</span>
-          <span class="pill-live" title="오피스 버전">v25 · 파일 드래그 앤 드롭</span>
+          <span class="pill-live" title="오피스 버전">v26 · 대회의장 검색</span>
           <button class="btn-3d" onclick="refreshSync()">🔄 새로고침</button>
           <button class="btn-3d" onclick="openInviteModal()">🔑 멤버별 접속 안내</button>
           <button class="btn-3d btn-gold" id="bossModeBtn" onclick="toggleBossMode()">👑 대장님 모드 ON</button>
@@ -482,6 +523,15 @@
               <div class="drop-ico">📥</div>
               <div class="drop-title">여기에 파일이나 사진을 놓으세요</div>
               <div class="drop-sub">여러 개 한 번에 · 사진은 미리보기 · 파일당 2MB 이하</div>
+            </div>
+            <div class="feed-search" role="search" aria-label="대회의장 메시지 검색">
+              <span class="fs-ico" aria-hidden="true">🔍</span>
+              <input id="searchLobby" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
+                     placeholder="메시지·작성자·태그·파일명 검색..."
+                     oninput="onFeedSearch('Lobby', this.value)"
+                     onkeydown="if(event.key==='Escape'){this.value='';onFeedSearch('Lobby','')}" />
+              <span class="fs-count" id="searchCountLobby">전체 0건</span>
+              <button class="fs-clear" id="searchClearLobby" type="button" title="검색어 지우기" aria-label="검색어 지우기" onclick="clearFeedSearch('Lobby')">✕</button>
             </div>
             <div class="feed-list" id="feedListLobby"></div>
             <div class="mention-chips">
@@ -611,6 +661,15 @@
               <button class="mention-chip" onclick="insertMention('@보핍CS ', 'msgInputFull')">@보핍CS</button>
               <button class="mention-chip" onclick="insertMention('@포테이토맨총괄 ', 'msgInputFull')">@포테이토맨총괄</button>
               <button class="mention-chip" onclick="insertMention('@버즈오픈마켓 ', 'msgInputFull')">@버즈오픈마켓</button>
+            </div>
+            <div class="feed-search" role="search" aria-label="대회의장 메시지 검색">
+              <span class="fs-ico" aria-hidden="true">🔍</span>
+              <input id="searchFull" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
+                     placeholder="메시지·작성자·태그·파일명 검색..."
+                     oninput="onFeedSearch('Full', this.value)"
+                     onkeydown="if(event.key==='Escape'){this.value='';onFeedSearch('Full','')}" />
+              <span class="fs-count" id="searchCountFull">전체 0건</span>
+              <button class="fs-clear" id="searchClearFull" type="button" title="검색어 지우기" aria-label="검색어 지우기" onclick="clearFeedSearch('Full')">✕</button>
             </div>
             <div class="feed-list" id="feedListFull"></div>
           </div>
@@ -991,7 +1050,7 @@
               type: ev.attachment.type || (p.file && p.file.type) || '',
               expires: ev.attachment.expires || 0
             } : null;
-            shared.push({ id: ev.id, ntfyId: ev.id, ts: ev.time || 0, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : ''), photo: '', file: att });
+            shared.push({ id: ev.id, ntfyId: ev.id, ts: ev.time || 0, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || p.message || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : ''), photo: '', file: att });
           } catch(e) {}
         }
         if (shared.length) {
@@ -1077,48 +1136,135 @@
       renderFeed();
     }
 
-    function renderAttachment(item) {
+    function renderAttachment(item, q) {
       if (item.photo) return `<img class="feed-photo" src="${item.photo}" onclick="zoomPhoto(this.src)" />`;
       const f = item.file;
       if (!f || !f.url) return '';
       const expired = f.expires && (Date.now() / 1000 > f.expires);
       if (isImageFile({ type: f.type || '', name: f.name || '' })) {
-        if (expired) return `<div class="file-chip"><span class="file-ico">🖼️</span><span>${escHtml(f.name)}<span class="file-meta">${humanSize(f.size)} · 보관 만료(3시간)</span></span></div>`;
+        if (expired) return `<div class="file-chip"><span class="file-ico">🖼️</span><span>${hl(f.name, q)}<span class="file-meta">${humanSize(f.size)} · 보관 만료(3시간)</span></span></div>`;
         return `<img class="feed-photo" src="${f.url}" alt="${escHtml(f.name)}" onclick="zoomPhoto(this.src)" />
-          <div class="file-meta" style="margin-top:3px;">🖼️ ${escHtml(f.name)} · ${humanSize(f.size)}</div>`;
+          <div class="file-meta" style="margin-top:3px;">🖼️ ${hl(f.name, q)} · ${humanSize(f.size)}</div>`;
       }
-      const label = `<span class="file-ico">${fileIcon(f.name)}</span><span>${escHtml(f.name)}<span class="file-meta">${humanSize(f.size)} · ${expired ? '보관 만료(3시간)' : '다운로드'}</span></span>`;
+      const label = `<span class="file-ico">${fileIcon(f.name)}</span><span>${hl(f.name, q)}<span class="file-meta">${humanSize(f.size)} · ${expired ? '보관 만료(3시간)' : '다운로드'}</span></span>`;
       return expired
         ? `<div class="file-chip">${label}</div>`
         : `<a class="file-chip" href="${f.url}" target="_blank" rel="noopener">${label}</a>`;
     }
 
-    function renderFeed() {
-      const html = feed.map(item => {
-        const tagMap = {
-          memo: ['tag-all', '📌 @all 전체지시'],
-          urgent: ['tag-urgent', '🔥 5분내 처리'],
-          next: ['tag-next', '🌙 다음 출근때'],
-          done: ['tag-done', '✅ 완료 보고']
-        };
-        const [cls, label] = tagMap[item.tag] || ['tag-done', '보고'];
-        const imgHtml = renderAttachment(item);
-        return `
-          <div class="feed-item ${item.tag === 'memo' ? 'all-memo' : ''}">
+    /* ===== v26 · 대회의장 메시지·키워드 검색 ===== */
+    const feedSearch = { Lobby: '', Full: '' };
+    const FEED_TAGS = {
+      memo: ['tag-all', '📌 @all 전체지시'],
+      urgent: ['tag-urgent', '🔥 5분내 처리'],
+      next: ['tag-next', '🌙 다음 출근때'],
+      done: ['tag-done', '✅ 완료 보고']
+    };
+
+    function feedTagMeta(key) {
+      return FEED_TAGS[key] || ['tag-done', '보고'];
+    }
+    /* v25 공용 채널 호환: 본문은 text 키를 쓰지만 예전 버전은 message 키도 썼다 */
+    function feedTextOf(item) {
+      if (!item) return '';
+      return [item.text, item.message]
+        .filter(v => v !== undefined && v !== null && String(v) !== '')
+        .join(' ');
+    }
+    function feedFileOf(item) {
+      const f = (item && (item.file || item.attachment)) || null;
+      return f ? String(f.name || '') : '';
+    }
+    function feedAuthorOf(item) {
+      return (item && (item.author || item.sender)) || '👑 뮤지엄 대장님';
+    }
+    function feedHaystack(item) {
+      const key = (item && item.tag) || 'memo';
+      return [feedTextOf(item), feedAuthorOf(item), key, feedTagMeta(key)[1], feedFileOf(item)]
+        .join(' ').toLowerCase();
+    }
+    function feedMatches(item, q) {
+      if (!q) return true;
+      return feedHaystack(item).indexOf(q) !== -1;
+    }
+    /* 검색어 하이라이트(HTML 이스케이프 후 일치 부분만 <mark>) */
+    function hl(value, q) {
+      const safe = escHtml(value);
+      const needle = escHtml(String(q === undefined || q === null ? '' : q).trim());
+      if (!needle) return safe;
+      // 정규식 대신 문자열 비교로 일치 부분만 감싼다(특수문자·이모지 안전)
+      const hay = safe.toLowerCase();
+      const ndl = needle.toLowerCase();
+      let out = '', from = 0, at;
+      while (ndl && (at = hay.indexOf(ndl, from)) !== -1) {
+        out += safe.slice(from, at) + '<mark class="hl">' + safe.slice(at, at + ndl.length) + '</mark>';
+        from = at + ndl.length;
+      }
+      return out + safe.slice(from);
+    }
+
+    function feedItemHtml(item, q) {
+      const key = item.tag || 'memo';
+      const [cls, label] = feedTagMeta(key);
+      const imgHtml = renderAttachment(item, q);
+      const hit = q && feedMatches(item, q) ? ' hit' : '';
+      return `
+          <div class="feed-item ${key === 'memo' ? 'all-memo' : ''}${hit}">
             <div class="feed-meta">
-              <span class="feed-author">${item.author}</span>
+              <span class="feed-author">${hl(feedAuthorOf(item), q)}</span>
               <span style="display:flex;align-items:center;gap:6px;">
                 <span class="tag ${cls}">${label}</span>
-                <span style="color:var(--text-muted)">${item.time}</span>
+                <span style="color:var(--text-muted)">${escHtml(item.time || '')}</span>
               </span>
             </div>
-            <div class="feed-text">${item.text}</div>
+            <div class="feed-text">${hl(feedTextOf(item), q)}</div>
             ${imgHtml}
           </div>
         `;
-      }).join('');
-      document.getElementById('feedListLobby').innerHTML = html;
-      document.getElementById('feedListFull').innerHTML = html;
+    }
+
+    function feedEmptyHtml(scope, q) {
+      if (!q) {
+        return `<div class="feed-empty"><div class="fe-ico">🏛️</div><div class="fe-title">아직 대회의장 글이 없어요</div><div class="fe-sub">첫 보고를 남겨 보세요.</div></div>`;
+      }
+      const raw = String(feedSearch[scope] || '').trim();
+      return `<div class="feed-empty"><div class="fe-ico">🔍</div><div class="fe-title">‘${escHtml(raw)}’ 검색 결과가 없어요</div><div class="fe-sub">메시지·작성자·태그·파일명에서 찾아봤어요. 다른 키워드로 검색해 보세요.</div></div>`;
+    }
+
+    function renderFeedScope(scope, listId) {
+      const q = String(feedSearch[scope] || '').trim().toLowerCase();
+      const items = q ? feed.filter(item => feedMatches(item, q)) : feed.slice();
+      const list = document.getElementById(listId);
+      if (list) {
+        list.innerHTML = items.length ? items.map(item => feedItemHtml(item, q)).join('') : feedEmptyHtml(scope, q);
+      }
+      const cnt = document.getElementById('searchCount' + scope);
+      if (cnt) {
+        cnt.textContent = q ? `${items.length}건 / 전체 ${feed.length}건` : `전체 ${feed.length}건`;
+        cnt.classList.toggle('active', !!q);
+      }
+      const clr = document.getElementById('searchClear' + scope);
+      if (clr) clr.classList.toggle('show', !!String(feedSearch[scope] || '').length);
+    }
+
+    function renderFeed() {
+      renderFeedScope('Lobby', 'feedListLobby');
+      renderFeedScope('Full', 'feedListFull');
+    }
+    function onFeedSearch(scope, value) {
+      feedSearch[scope] = value;
+      renderFeedScope(scope, scope === 'Lobby' ? 'feedListLobby' : 'feedListFull');
+    }
+    function setFeedSearch(scope, value) {
+      feedSearch[scope] = value;
+      const input = document.getElementById('search' + scope);
+      if (input && input.value !== value) input.value = value;
+      renderFeedScope(scope, scope === 'Lobby' ? 'feedListLobby' : 'feedListFull');
+    }
+    function clearFeedSearch(scope) {
+      setFeedSearch(scope, '');
+      const input = document.getElementById('search' + scope);
+      if (input) input.focus();
     }
 
     function renderChecks() {
@@ -1202,7 +1348,7 @@
     }
 
     /* ===================== v23 · 로그인 잠금 + 암호문 복호화 ===================== */
-    const SECURE_URL = 'secure.json?v=25';
+    const SECURE_URL = 'secure.json?v=26';
     const SESSION_KEY = 'dm_session_v1';
     const SESSION_DAYS = 30;
     const AAD_PREFIX = 'drmuseum-office|v1|';
@@ -1386,7 +1532,7 @@
           type: ev.attachment.type || (p.file && p.file.type) || '',
           expires: ev.attachment.expires || 0
         } : null;
-        const text = p.text || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : '');
+        const text = p.text || p.message || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : '');
         const seenId = feed.some(x => x.ntfyId === ev.id);
         const keyOf = x => (x.author || '') + '|' + (x.text || '') + '|' + ((x.file && x.file.name) || '');
         const seenText = feed.some(x => keyOf(x) === sender + '|' + text + '|' + ((att && att.name) || ''));
