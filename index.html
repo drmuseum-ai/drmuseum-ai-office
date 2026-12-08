@@ -1013,6 +1013,7 @@
       const files = pendingList(scope);
       if (idx >= 0 && idx < files.length) files.splice(idx, 1);
       renderPendingPreview(scope);
+      if (!files.length && !uploadBusy[scope]) setUploadStatus(scope, '', 0);
     }
     function handleAttach(e, scope) {
       addFilesToPending(e.target.files, scope);
@@ -1023,6 +1024,7 @@
       const input = document.getElementById('fileInput' + scope);
       if (input) input.value = '';
       renderPendingPreview(scope);
+      if (!uploadBusy[scope]) setUploadStatus(scope, '', 0);
     }
 
     /* v25: 채팅창 드래그 앤 드롭 */
