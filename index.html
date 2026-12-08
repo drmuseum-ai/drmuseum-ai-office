@@ -140,14 +140,14 @@
       position: relative;
       width: 100%;
       height: 400px;
-      background: url('room-bg.jpg?v=26') center bottom / cover no-repeat;
+      background: url('room-bg.jpg?v=27') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
     .andy-stage.hall-stage {
       height: 450px;
-      background: url('hall-bg.jpg?v=26') center bottom / cover no-repeat;
+      background: url('hall-bg.jpg?v=27') center bottom / cover no-repeat;
     }
 
     .wood-floor-lines { display: none; }
@@ -279,6 +279,33 @@
     .preview-meta { font-size: 11px; font-weight: 600; color: var(--text-muted); }
     .preview-x { border: 1px solid var(--border); background: #fff; border-radius: 999px; width: 22px; height: 22px; cursor: pointer; font-size: 12px; line-height: 1; flex: 0 0 auto; }
 
+    /* ===== v27 · 검색 필터 · 업로드 진행률 ===== */
+    .feed-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ff-chip {
+      border: 1.5px solid var(--border); border-bottom-width: 2.5px; background: #fff;
+      border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 800;
+      color: var(--text-muted); cursor: pointer; font-family: inherit;
+    }
+    .ff-chip.on { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .ff-select {
+      border: 1.5px solid var(--border); border-bottom-width: 2.5px; background: #fff;
+      border-radius: 999px; padding: 4px 9px; font-size: 11.5px; font-weight: 800;
+      font-family: inherit; color: var(--text); max-width: 170px;
+    }
+    .ff-reset { display: none; }
+    .ff-reset.show { display: inline-flex; }
+    .upload-status { display: none; }
+    .upload-status.show { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 800; color: #166534; }
+    .upload-bar { position: relative; flex: 1; min-width: 90px; height: 8px; border-radius: 999px; background: #e7f6ec; overflow: hidden; border: 1px solid #bbf7d0; }
+    .upload-bar > i { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; background: linear-gradient(90deg, #4ade80, #16a34a); transition: width 0.15s linear; }
+    .preview-prog { height: 5px; border-radius: 999px; background: #eef2f0; overflow: hidden; margin-top: 3px; }
+    .preview-prog > i { display: block; height: 100%; width: 0%; background: #16a34a; transition: width 0.15s linear; }
+    .preview-item.failed .preview-prog > i { background: #dc2626; }
+    .preview-state { font-size: 10.5px; font-weight: 800; color: #166534; flex: 0 0 auto; }
+    .preview-item.failed .preview-state { color: #b91c1c; }
+    .file-chip.ext { border-color: #bfdbfe; background: #eff6ff; }
+    .file-chip.ext .file-meta { color: #1d4ed8; }
+
     /* ===== v26 · 대회의장 메시지·키워드 검색 ===== */
     .feed-search {
       display: flex; align-items: center; gap: 8px;
@@ -318,6 +345,8 @@
     @media (max-width: 600px) {
       .feed-search input { font-size: 12.5px; }
       .fs-count { font-size: 10.5px; padding: 2px 7px; }
+      .ff-chip { font-size: 11px; padding: 3px 9px; }
+      .ff-select { font-size: 11px; max-width: 130px; }
     }
 
     /* Mention Chips & Composer with Photo Upload */
@@ -452,7 +481,7 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png?v=26" alt="우디 네이버대장" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=27" alt="우디 네이버대장" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -460,7 +489,7 @@
         </div>
         <div class="topbar-actions">
           <span class="pill-live"><span class="dot-pulse"></span> 8/8 온라인</span>
-          <span class="pill-live" title="오피스 버전">v26 · 대회의장 검색</span>
+          <span class="pill-live" title="오피스 버전">v27 · 검색 필터 · 파일 100MB</span>
           <button class="btn-3d" onclick="refreshSync()">🔄 새로고침</button>
           <button class="btn-3d" onclick="openInviteModal()">🔑 멤버별 접속 안내</button>
           <button class="btn-3d btn-gold" id="bossModeBtn" onclick="toggleBossMode()">👑 대장님 모드 ON</button>
@@ -521,8 +550,8 @@
           <div class="drop-zone" data-scope="Lobby" style="display:flex;flex-direction:column;gap:12px;">
             <div class="drop-overlay" aria-hidden="true">
               <div class="drop-ico">📥</div>
-              <div class="drop-title">여기에 파일이나 사진을 놓으세요</div>
-              <div class="drop-sub">여러 개 한 번에 · 사진은 미리보기 · 파일당 2MB 이하</div>
+              <div class="drop-title">여기에 파일이나 폴더를 놓으세요</div>
+              <div class="drop-sub">여러 개 한 번에(최대 20개) · 파일당 100MB · 2MB 넘으면 외부 링크로 공유</div>
             </div>
             <div class="feed-search" role="search" aria-label="대회의장 메시지 검색">
               <span class="fs-ico" aria-hidden="true">🔍</span>
@@ -532,6 +561,15 @@
                      onkeydown="if(event.key==='Escape'){this.value='';onFeedSearch('Lobby','')}" />
               <span class="fs-count" id="searchCountLobby">전체 0건</span>
               <button class="fs-clear" id="searchClearLobby" type="button" title="검색어 지우기" aria-label="검색어 지우기" onclick="clearFeedSearch('Lobby')">✕</button>
+            </div>
+            <div class="feed-filters" id="feedFiltersLobby" role="group" aria-label="대회의장 검색 필터">
+              <button class="ff-chip on" data-tag="all" onclick="setTagFilter('Lobby', 'all')">전체</button>
+              <button class="ff-chip" data-tag="memo" onclick="setTagFilter('Lobby', 'memo')">📌 전체지시</button>
+              <button class="ff-chip" data-tag="urgent" onclick="setTagFilter('Lobby', 'urgent')">🔥 5분내</button>
+              <button class="ff-chip" data-tag="next" onclick="setTagFilter('Lobby', 'next')">🌙 다음출근</button>
+              <button class="ff-chip" data-tag="done" onclick="setTagFilter('Lobby', 'done')">✅ 보고</button>
+              <select class="ff-select" id="authorFilterLobby" aria-label="작성자 필터" onchange="setAuthorFilter('Lobby', this.value)"><option value="">👥 작성자 전체</option></select>
+              <button class="ff-chip ff-reset" id="filterResetLobby" onclick="resetFeedFilter('Lobby')">필터 초기화 ✕</button>
             </div>
             <div class="feed-list" id="feedListLobby"></div>
             <div class="mention-chips">
@@ -547,6 +585,11 @@
               <div class="photo-preview-bar" id="previewBarLobby">
                 <div class="preview-list" id="previewListLobby"></div>
                 <button class="btn-3d" onclick="clearPhoto('Lobby')">전체 삭제</button>
+              </div>
+              <div class="upload-status" id="uploadStatusLobby" aria-live="polite">
+                <span id="uploadStatusTextLobby"></span>
+                <span class="upload-bar"><i id="uploadStatusBarLobby"></i></span>
+                <span id="uploadStatusPctLobby"></span>
               </div>
               <div class="composer-row">
                 <select id="msgAuthorLobby" onchange="setAuthor(this.value)">
@@ -564,10 +607,10 @@
                 </select>
                 <input id="msgInputLobby" type="text" placeholder="보고 또는 전체 지시를 입력하세요. (📎 또는 끌어다 놓기)" onkeydown="if(event.key==='Enter') addHallMessage('Lobby')" />
                 <input id="fileInputLobby" type="file" multiple style="display:none" onchange="handleAttach(event, 'Lobby')" />
-                <button class="btn-3d" title="사진·파일 첨부 (2MB 이하)" onclick="document.getElementById('fileInputLobby').click()">📎</button>
+                <button class="btn-3d" title="사진·파일 첨부 (파일당 100MB)" onclick="document.getElementById('fileInputLobby').click()">📎</button>
                 <button class="btn-3d btn-blue" id="sendBtnLobby" onclick="addHallMessage('Lobby')">전송</button>
               </div>
-              <div class="attach-hint">📎 사진·PDF·엑셀·문서·압축파일 모두 첨부 가능 · 채팅창에 끌어다 놓아도 됩니다 · 파일당 2MB 이하 · 공용 서버 보관 3시간</div>
+              <div class="attach-hint">📎 파일당 100MB까지(한 번에 20개) · 2MB 이하=공용 서버 3시간 보관 / 2MB 초과=외부 임시 링크로 공유 · 폴더째 끌어다 놓아도 됩니다</div>
             </div>
           </div>
 
@@ -624,13 +667,18 @@
           <div class="drop-zone" data-scope="Full" style="display:flex;flex-direction:column;gap:12px;">
             <div class="drop-overlay" aria-hidden="true">
               <div class="drop-ico">📥</div>
-              <div class="drop-title">여기에 파일이나 사진을 놓으세요</div>
-              <div class="drop-sub">여러 개 한 번에 · 사진은 미리보기 · 파일당 2MB 이하</div>
+              <div class="drop-title">여기에 파일이나 폴더를 놓으세요</div>
+              <div class="drop-sub">여러 개 한 번에(최대 20개) · 파일당 100MB · 2MB 넘으면 외부 링크로 공유</div>
             </div>
             <div class="composer-box">
               <div class="photo-preview-bar" id="previewBarFull">
                 <div class="preview-list" id="previewListFull"></div>
                 <button class="btn-3d" onclick="clearPhoto('Full')">전체 삭제</button>
+              </div>
+              <div class="upload-status" id="uploadStatusFull" aria-live="polite">
+                <span id="uploadStatusTextFull"></span>
+                <span class="upload-bar"><i id="uploadStatusBarFull"></i></span>
+                <span id="uploadStatusPctFull"></span>
               </div>
               <div class="composer-row">
                 <select id="msgAuthorFull" onchange="setAuthor(this.value)">
@@ -648,10 +696,10 @@
                 </select>
                 <input id="msgInputFull" type="text" placeholder="대회의장에 지시를 입력하거나 사진·파일을 끌어다 놓으세요..." onkeydown="if(event.key==='Enter') addHallMessage('Full')" />
                 <input id="fileInputFull" type="file" multiple style="display:none" onchange="handleAttach(event, 'Full')" />
-                <button class="btn-3d" title="사진·파일 첨부 (2MB 이하)" onclick="document.getElementById('fileInputFull').click()">📎</button>
+                <button class="btn-3d" title="사진·파일 첨부 (파일당 100MB)" onclick="document.getElementById('fileInputFull').click()">📎</button>
                 <button class="btn-3d btn-blue" id="sendBtnFull" onclick="addHallMessage('Full')">전송</button>
               </div>
-              <div class="attach-hint">📎 사진·PDF·엑셀·문서·압축파일 모두 첨부 가능 · 채팅창에 끌어다 놓아도 됩니다 · 파일당 2MB 이하 · 공용 서버 보관 3시간</div>
+              <div class="attach-hint">📎 파일당 100MB까지(한 번에 20개) · 2MB 이하=공용 서버 3시간 보관 / 2MB 초과=외부 임시 링크로 공유 · 폴더째 끌어다 놓아도 됩니다</div>
             </div>
             <div class="mention-chips">
               <button class="mention-chip all-chip" onclick="insertMention('@all ', 'msgInputFull')">@all 전체</button>
@@ -670,6 +718,15 @@
                      onkeydown="if(event.key==='Escape'){this.value='';onFeedSearch('Full','')}" />
               <span class="fs-count" id="searchCountFull">전체 0건</span>
               <button class="fs-clear" id="searchClearFull" type="button" title="검색어 지우기" aria-label="검색어 지우기" onclick="clearFeedSearch('Full')">✕</button>
+            </div>
+            <div class="feed-filters" id="feedFiltersFull" role="group" aria-label="대회의장 검색 필터">
+              <button class="ff-chip on" data-tag="all" onclick="setTagFilter('Full', 'all')">전체</button>
+              <button class="ff-chip" data-tag="memo" onclick="setTagFilter('Full', 'memo')">📌 전체지시</button>
+              <button class="ff-chip" data-tag="urgent" onclick="setTagFilter('Full', 'urgent')">🔥 5분내</button>
+              <button class="ff-chip" data-tag="next" onclick="setTagFilter('Full', 'next')">🌙 다음출근</button>
+              <button class="ff-chip" data-tag="done" onclick="setTagFilter('Full', 'done')">✅ 보고</button>
+              <select class="ff-select" id="authorFilterFull" aria-label="작성자 필터" onchange="setAuthorFilter('Full', this.value)"><option value="">👥 작성자 전체</option></select>
+              <button class="ff-chip ff-reset" id="filterResetFull" onclick="resetFeedFilter('Full')">필터 초기화 ✕</button>
             </div>
             <div class="feed-list" id="feedListFull"></div>
           </div>
@@ -710,8 +767,14 @@
     let gatherMode = false;
     let bossMode = true;
     let pendingFiles = { Lobby: [], Full: [] }; // v25: 파일 여러 개를 큐로 담는다
-    const MAX_FILE_BYTES = 2000000; // ntfy.sh 무료 첨부 한도 실측값(2MB)
-    const MAX_FILES_PER_SEND = 10; // 한 번에 첨부·전송할 수 있는 파일 수
+    /* ===== v27 · 업로드 용량·동시 업로드 ===== */
+    const MAX_FILE_BYTES = 100 * 1024 * 1024; // 파일당 100MB까지(사용자 요청). 2MB 초과분은 외부 임시 저장소 경유
+    const NTFY_MAX_BYTES = 2000000;           // ntfy.sh 무료 첨부 한도 실측값 2MiB(2,097,152B) → 여유 2,000,000B
+    const MAX_FILES_PER_SEND = 20;            // 한 번에 첨부·전송할 수 있는 파일 수
+    const UPLOAD_CONCURRENCY = 3;             // 동시에 올리는 파일 수
+    const EXT_UPLOAD_ENABLED = true;          // 2MB 초과 파일을 외부 임시 저장소(gofile.io → tmpfiles.org)로 올릴지
+    const uploadState = { Lobby: {}, Full: {} }; // fileKey → { status, pct, note }
+    const uploadBusy = { Lobby: false, Full: false };
     let feed = [], checks = [], threads = {};
 
     function createStageActors(stageId, isHall) {
@@ -852,6 +915,39 @@
     function fileKeyOf(f) {
       return [f.name, f.size, f.lastModified || 0].join('|');
     }
+    function setUploadStatus(scope, text, pct) {
+      const box = document.getElementById('uploadStatus' + scope);
+      const label = document.getElementById('uploadStatusText' + scope);
+      const bar = document.getElementById('uploadStatusBar' + scope);
+      const num = document.getElementById('uploadStatusPct' + scope);
+      if (!box) return;
+      const show = !!text;
+      box.classList.toggle('show', show);
+      if (label) label.textContent = text || '';
+      if (bar) bar.style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
+      if (num) num.textContent = show ? Math.round(pct || 0) + '%' : '';
+    }
+    function setFileState(scope, key, status, pct, note) {
+      if (!uploadState[scope]) uploadState[scope] = {};
+      uploadState[scope][key] = { status: status || '', pct: pct === undefined ? 0 : pct, note: note || '' };
+      paintFileState(scope, key);
+    }
+    function paintFileState(scope, key) {
+      const list = document.getElementById('previewList' + scope);
+      const st = (uploadState[scope] || {})[key];
+      if (!list || !st) return;
+      Array.prototype.forEach.call(list.querySelectorAll('.preview-item'), el => {
+        if (el.dataset.key !== key) return;
+        el.classList.toggle('failed', st.status === 'fail');
+        el.classList.toggle('done', st.status === 'done');
+        const fill = el.querySelector('.preview-prog > i');
+        if (fill) fill.style.width = (st.status === 'done' ? 100 : (st.pct || 0)) + '%';
+        const badge = el.querySelector('.preview-state');
+        if (badge) badge.textContent = st.status === 'uploading' ? (st.pct || 0) + '%'
+          : st.status === 'done' ? '완료'
+          : st.status === 'fail' ? ('실패' + (st.note ? ' · ' + st.note : '')) : '';
+      });
+    }
     function renderPendingPreview(scope) {
       const bar = document.getElementById('previewBar' + scope);
       const list = document.getElementById('previewList' + scope);
@@ -861,15 +957,20 @@
       bar.classList.add('show');
       list.innerHTML = files.map((f, i) => {
         const isImg = isImageFile(f);
+        const key = fileKeyOf(f);
+        const st = (uploadState[scope] || {})[key] || {};
+        const via = f.size > NTFY_MAX_BYTES ? '☁️ 외부 임시 링크(링크 공유)' : '공용 서버 3시간 보관';
         const thumb = isImg
           ? `<img class="preview-thumb" data-idx="${i}" alt="${escHtml(f.name)}" />`
           : `<div class="preview-ico">${fileIcon(f.name)}</div>`;
-        return `<div class="preview-item">
+        return `<div class="preview-item${st.status === 'fail' ? ' failed' : ''}${st.status === 'done' ? ' done' : ''}" data-key="${escHtml(key)}">
           ${thumb}
           <div style="min-width:0;flex:1;">
             <div class="preview-name" title="${escHtml(f.name)}">${isImg ? '🖼️ ' : ''}${escHtml(f.name)}</div>
-            <div class="preview-meta">${humanSize(f.size)} · ${isImg ? '사진으로 첨부' : '파일로 첨부'}</div>
+            <div class="preview-meta">${humanSize(f.size)} · ${via}</div>
+            <div class="preview-prog"><i style="width:${st.status === 'done' ? 100 : (st.pct || 0)}%"></i></div>
           </div>
+          <span class="preview-state">${st.status === 'uploading' ? (st.pct || 0) + '%' : st.status === 'done' ? '완료' : st.status === 'fail' ? '실패' : ''}</span>
           <button class="preview-x" title="이 파일 빼기" aria-label="이 파일 빼기" onclick="removePendingFile('${scope}', ${i})">✕</button>
         </div>`;
       }).join('');
@@ -901,7 +1002,7 @@
       renderPendingPreview(scope);
       const notes = [];
       if (tooBig.length) {
-        notes.push('2MB가 넘어서 제외했어요 (' + tooBig.map(f => f.name + ' · ' + humanSize(f.size)).join(', ') + ')\n한 파일당 ' + humanSize(MAX_FILE_BYTES) + '까지 공유할 수 있어요.');
+        notes.push('파일당 ' + humanSize(MAX_FILE_BYTES) + '를 넘어서 제외했어요 (' + tooBig.map(f => f.name + ' · ' + humanSize(f.size)).join(', ') + ')\n파일당 ' + humanSize(MAX_FILE_BYTES) + '까지 공유할 수 있어요.');
       }
       if (capped) notes.push('한 번에 ' + MAX_FILES_PER_SEND + '개까지만 첨부할 수 있어 ' + capped + '개는 빠졌어요.');
       if (notes.length) alert(notes.join('\n\n'));
@@ -932,6 +1033,28 @@
       if (types.indexOf('Files') !== -1) return true;
       return !!(dt.items && Array.prototype.some.call(dt.items, it => it.kind === 'file'));
     }
+    /* v27: 끌어온 항목을 파일 목록으로 바꿔 준다 — 폴더를 통째로 끌어와도 안쪽 파일까지 모은다 */
+    function collectDroppedFiles(dt) {
+      const items = dt && dt.items ? Array.prototype.slice.call(dt.items) : [];
+      const entries = items.map(it => (it.webkitGetAsEntry ? it.webkitGetAsEntry() : null)).filter(Boolean);
+      if (!entries.length) return Promise.resolve(Array.from((dt && dt.files) || []));
+      const out = [];
+      const walk = entry => {
+        if (!entry) return Promise.resolve();
+        if (entry.isFile) {
+          return new Promise(resolve => entry.file(f => { out.push(f); resolve(); }, () => resolve()));
+        }
+        if (!entry.isDirectory) return Promise.resolve();
+        const reader = entry.createReader();
+        const readBatch = () => new Promise(resolve => reader.readEntries(list => resolve(list || []), () => resolve([])));
+        const loop = () => readBatch().then(batch => {
+          if (!batch.length) return out.length;
+          return Promise.all(batch.map(walk)).then(loop);
+        });
+        return loop();
+      };
+      return Promise.all(entries.map(walk)).then(() => (out.length ? out : Array.from((dt && dt.files) || [])));
+    }
     function initDropZones() {
       document.querySelectorAll('.drop-zone[data-scope]').forEach(zone => {
         const scope = zone.dataset.scope;
@@ -958,7 +1081,11 @@
           if (!isFileDrag(e)) return;
           e.preventDefault(); e.stopPropagation();
           depth = 0; setOn(false);
-          addFilesToPending(e.dataTransfer.files, scope);
+          // v27: 여러 파일·폴더를 한 번에 끌어와도 모두 큐에 담는다
+          collectDroppedFiles(e.dataTransfer).then(list => addFilesToPending(list, scope)).catch(err => {
+            console.warn('[drop] 파일 읽기 실패', err);
+            addFilesToPending(e.dataTransfer.files, scope);
+          });
         });
       });
       // 채팅창 밖에 떨어뜨렸을 때 브라우저가 파일을 열어 버리는 것을 막는다
@@ -978,14 +1105,43 @@
       document.getElementById('photoModal').classList.add('open');
     }
 
-    async function pushSharedMsg(author, tag, text) {
-      if (!SHARED_TOPIC) return;
+    async function pushSharedMsg(author, tag, text, extra) {
+      if (!SHARED_TOPIC) return null;
       try {
-        await fetch(SHARED_TOPIC, {
+        const payload = Object.assign({ sender: author, tag, text }, extra || {});
+        const res = await fetch(SHARED_TOPIC, {
           method: 'POST',
-          body: JSON.stringify({ sender: author, tag, text })
+          body: JSON.stringify(payload)
         });
-      } catch(e) {}
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json().catch(() => null);
+      } catch(e) { console.warn('[feed] 글 전송 실패', e); return null; }
+    }
+
+    /* v27: 진행률을 알 수 있는 업로드(XHR) — 파일 첨부·외부 저장소 모두 이걸 쓴다 */
+    function xhrUpload(url, method, body, headers, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open(method, url, true);
+        Object.keys(headers || {}).forEach(k => xhr.setRequestHeader(k, headers[k]));
+        if (xhr.upload && onProgress) {
+          xhr.upload.onprogress = e => {
+            if (e && e.lengthComputable && e.total) onProgress(Math.min(100, Math.round(e.loaded / e.total * 100)));
+          };
+        }
+        xhr.onload = () => {
+          let parsed = null;
+          try { parsed = JSON.parse(xhr.responseText); } catch (_) { parsed = xhr.responseText; }
+          if (xhr.status >= 200 && xhr.status < 300) resolve(parsed);
+          else {
+            const detail = parsed && parsed.error ? ' · ' + parsed.error : '';
+            reject(new Error('HTTP ' + xhr.status + detail));
+          }
+        };
+        xhr.onerror = () => reject(new Error('네트워크 오류'));
+        xhr.onabort = () => reject(new Error('취소됨'));
+        try { xhr.send(body); } catch (e) { reject(e); }
+      });
     }
 
     /* 파일 전송: ntfy.sh 에 PUT(본문=파일) + Filename/Message 헤더로 올리고 attachment URL 을 받는다 */
@@ -1000,23 +1156,38 @@
       // HTTP 헤더에는 비ASCII 문자를 넣을 수 없어 \uXXXX 로 이스케이프한다 (JSON.parse 는 그대로 복원)
       return JSON.stringify(obj).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
     }
-    async function pushSharedFile(file, author, tag, text) {
+    async function pushSharedFile(file, author, tag, text, onProgress) {
       if (!SHARED_TOPIC) throw new Error('공용 채널 주소가 없습니다');
       const payload = { sender: author, tag, text, file: { name: file.name, size: file.size, type: file.type || 'application/octet-stream' } };
-      const res = await fetch(SHARED_TOPIC, {
-        method: 'PUT',
-        body: file,
-        headers: {
-          'Filename': asciiFileName(file.name),
-          'Message': asciiJSON(payload)
-        }
-      });
-      if (!res.ok) {
-        let detail = '';
-        try { const j = await res.json(); detail = j.error || ''; } catch(e) {}
-        throw new Error('HTTP ' + res.status + (detail ? ' · ' + detail : ''));
+      return xhrUpload(SHARED_TOPIC, 'PUT', file, {
+        'Filename': asciiFileName(file.name),
+        'Message': asciiJSON(payload)
+      }, onProgress);
+    }
+    /* v27: 2MB 초과 파일은 외부 임시 저장소에 올리고 링크를 대회의장에 공유한다 (gofile.io → tmpfiles.org) */
+    async function uploadExternal(file, onProgress) {
+      // 1순위 gofile.io — 계정 불필요, 파일당 크기 제한 없음, 10일 미다운로드 시 삭제
+      try {
+        const servers = await fetch('https://api.gofile.io/servers', { cache: 'no-store' }).then(r => r.json());
+        const list = servers && servers.data && servers.data.servers;
+        const serverName = list && list[0] && list[0].name;
+        if (!serverName) throw new Error('서버 목록을 받지 못했습니다');
+        const fd = new FormData();
+        fd.append('file', file, file.name);
+        const res = await xhrUpload('https://' + serverName + '.gofile.io/contents/uploadfile', 'POST', fd, {}, onProgress);
+        const d = res && res.data;
+        if (!d || !d.downloadPage) throw new Error('응답에 주소가 없습니다');
+        return { url: d.downloadPage, page: d.downloadPage, host: 'gofile.io', retention: '약 10일 미다운로드 시 삭제' };
+      } catch (e) {
+        console.warn('[upload] gofile 실패 → tmpfiles 시도', e);
       }
-      return res.json();
+      // 2순위 tmpfiles.org — 100MB까지, 1시간 보관
+      const fd2 = new FormData();
+      fd2.append('file', file, file.name);
+      const res2 = await xhrUpload('https://tmpfiles.org/api/v1/upload', 'POST', fd2, {}, onProgress);
+      const page = res2 && res2.data && res2.data.url;
+      if (!page) throw new Error('외부 업로드에 실패했습니다');
+      return { url: String(page).replace('tmpfiles.org/', 'tmpfiles.org/dl/'), page: page, host: 'tmpfiles.org', retention: '1시간 보관' };
     }
     function setAuthor(val) {
       localStorage.setItem('dm_author', val);
@@ -1029,10 +1200,11 @@
       const saved = localStorage.getItem('dm_author') || '👑 뮤지엄 대장님';
       setAuthor(saved);
     })();
-    async function syncSharedFeed() {
+    async function syncSharedFeed(opts) {
       if (!SHARED_TOPIC) return;
+      const since = (opts && typeof opts === 'object' && opts.since) ? String(opts.since) : '24h';
       try {
-        const res = await fetch(SHARED_TOPIC + '/json?poll=1&since=24h&_t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch(SHARED_TOPIC + '/json?poll=1&since=' + encodeURIComponent(since) + '&_t=' + Date.now(), { cache: 'no-store' });
         const txt = await res.text();
         const lines = txt.trim().split('\n').filter(Boolean);
         const shared = [];
@@ -1043,13 +1215,26 @@
             const p = JSON.parse(ev.message);
             const dt = new Date(ev.time * 1000);
             const hhmm = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
+            // v27: 2MB 초과 파일은 본문(JSON)의 file.url 로 오고, 2MB 이하는 ntfy attachment 로 온다
+            const pFile = (p.file && p.file.url) ? {
+              url: p.file.url,
+              page: p.file.page || '',
+              name: p.file.name || (ev.attachment && ev.attachment.name) || 'file',
+              size: p.file.size || 0,
+              type: p.file.type || '',
+              expires: p.file.expires || 0,
+              via: p.file.via || 'ext',
+              retention: p.file.retention || ''
+            } : null;
             const att = ev.attachment ? {
               url: ev.attachment.url || '',
               name: (p.file && p.file.name) || ev.attachment.name || 'file',
               size: ev.attachment.size || (p.file && p.file.size) || 0,
               type: ev.attachment.type || (p.file && p.file.type) || '',
-              expires: ev.attachment.expires || 0
-            } : null;
+              expires: ev.attachment.expires || 0,
+              via: 'ntfy',
+              retention: ''
+            } : pFile;
             shared.push({ id: ev.id, ntfyId: ev.id, ts: ev.time || 0, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || p.message || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : ''), photo: '', file: att });
           } catch(e) {}
         }
@@ -1083,47 +1268,102 @@
 
       if (files.length) {
         if (!SHARED_TOPIC) { alert('공용 채널 주소가 없어 파일을 올릴 수 없어요.'); return; }
-        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '⏫ 올리는 중… 0/' + files.length; }
-        const sentFiles = [];
-        let failed = null;
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const caption = i === 0 ? text : '';
-          if (sendBtn) sendBtn.textContent = '⏫ 올리는 중… ' + (i + 1) + '/' + files.length;
+        if (uploadBusy[scope]) { alert('지금 파일을 올리는 중이에요. 끝난 뒤에 다시 눌러 주세요.'); return; }
+        uploadBusy[scope] = true;
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '⏫ 0/' + files.length; }
+        const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+        let doneBytes = 0, doneCount = 0;
+        const failedItems = [];
+        const updateProgress = () => {
+          const pct = totalBytes ? Math.round(doneBytes / totalBytes * 100) : 0;
+          setUploadStatus(scope, '⏫ ' + files.length + '개 올리는 중 · 완료 ' + doneCount + '/' + files.length, pct);
+          if (sendBtn) sendBtn.textContent = '⏫ ' + doneCount + '/' + files.length;
+        };
+        updateProgress();
+
+        /* v27: 파일 하나를 올린다 — 2MB 이하는 ntfy.sh 직접, 넘으면 외부 임시 저장소 경유 */
+        const runOne = async (file) => {
+          const key = fileKeyOf(file);
+          const caption = file === files[0] ? text : '';
+          const onPct = pct => setFileState(scope, key, 'uploading', pct);
+          setFileState(scope, key, 'uploading', 0);
           try {
-            const res = await pushSharedFile(file, author, tag, caption);
-            const att = (res && res.attachment) || {};
-            // 이미 SSE 실시간 수신으로 들어온 경우 중복해서 넣지 않는다
-            const alreadyIn = feed.some(x => (res.id && x.ntfyId === res.id) ||
-              (x.author === author && x.file && x.file.name === file.name && (x.text || '') === (caption || '')));
-            if (!alreadyIn) {
+            let postedId = null;
+            if (file.size <= NTFY_MAX_BYTES) {
+              const res = await pushSharedFile(file, author, tag, caption, onPct);
+              const att = (res && res.attachment) || {};
+              postedId = res && res.id;
+              const fileMeta = { url: att.url || '', name: file.name, size: att.size || file.size, type: att.type || file.type, expires: att.expires || 0, via: 'ntfy' };
+              // 이미 SSE 실시간 수신으로 들어온 경우 중복해서 넣지 않는다
+              const alreadyIn = feed.some(x => (postedId && x.ntfyId === postedId) ||
+                (x.author === author && x.file && x.file.name === file.name && (x.text || '') === (caption || '')));
+              if (!alreadyIn) {
+                feed.unshift({
+                  id: postedId || Date.now(), ntfyId: postedId, ts: Date.now() / 1000,
+                  tag, author, time: nowHM(),
+                  text: caption || '📎 ' + file.name + ' 파일을 공유했습니다.',
+                  photo: '', file: fileMeta
+                });
+              }
+            } else {
+              if (!EXT_UPLOAD_ENABLED) throw new Error('2MB가 넘는 파일은 지금은 올릴 수 없어요');
+              const ext = await uploadExternal(file, onPct);
+              const msgText = caption || '📎 ' + file.name + ' 파일을 공유했습니다.';
+              const res = await pushSharedMsg(author, tag, msgText, {
+                file: { url: ext.url, page: ext.page || '', name: file.name, size: file.size, type: file.type || '', via: ext.host, retention: ext.retention }
+              });
+              postedId = res && res.id;
+              if (!postedId) throw new Error('링크 공유 실패 · 파일 주소: ' + ext.url);
               feed.unshift({
-                id: res.id || Date.now(), ntfyId: res.id, ts: Date.now() / 1000,
-                tag, author, time: nowHM(),
-                text: caption || '📎 ' + file.name + ' 파일을 공유했습니다.',
-                photo: '',
-                file: { url: att.url || '', name: file.name, size: att.size || file.size, type: att.type || file.type, expires: att.expires || 0 }
+                id: postedId || ('ext-' + Date.now()), ntfyId: postedId, ts: Date.now() / 1000,
+                tag, author, time: nowHM(), text: msgText, photo: '',
+                file: { url: ext.url, page: ext.page || '', name: file.name, size: file.size, type: file.type || '', expires: 0, via: ext.host, retention: ext.retention }
               });
             }
-            sentFiles.push(file);
+            setFileState(scope, key, 'done', 100);
+            doneCount++;
+            return true;
           } catch (e) {
-            console.warn('[upload] 파일 전송 실패', e);
-            failed = { file, error: e };
-            break;
+            console.warn('[upload] 파일 전송 실패', file.name, e);
+            setFileState(scope, key, 'fail', 0, e.message || '오류');
+            failedItems.push({ file, error: e });
+            return false;
+          } finally {
+            doneBytes += file.size;
+            updateProgress();
+            localStorage.setItem('dm_feed_v2', JSON.stringify(feed));
+            renderFeed();
           }
-        }
+        };
+
+        // 큐를 돌리면서 최대 UPLOAD_CONCURRENCY개씩 동시에 올린다
+        const queue = files.slice();
+        const workerCount = Math.max(1, Math.min(UPLOAD_CONCURRENCY, queue.length));
+        await Promise.all(Array.from({ length: workerCount }, async () => {
+          while (queue.length) {
+            const next = queue.shift();
+            if (next) await runOne(next);
+          }
+        }));
+
+        uploadBusy[scope] = false;
         if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '전송'; }
-        if (sentFiles.length) {
-          localStorage.setItem('dm_feed_v2', JSON.stringify(feed));
-          pendingFiles[scope] = files.filter(f => sentFiles.indexOf(f) === -1);
-          renderPendingPreview(scope);
+        const failedSet = new Set(failedItems.map(x => fileKeyOf(x.file)));
+        pendingFiles[scope] = files.filter(f => failedSet.has(fileKeyOf(f)));
+        renderPendingPreview(scope);
+        if (doneCount) {
           input.value = '';
-          renderFeed();
+          setUploadStatus(scope, '✅ ' + doneCount + '개 전송 완료', 100);
+          setTimeout(() => { if (!uploadBusy[scope]) setUploadStatus(scope, '', 0); }, 2600);
+        } else {
+          setUploadStatus(scope, '', 0);
         }
-        if (failed) {
-          const rest = pendingList(scope).length;
-          alert('파일 전송에 실패했어요.\n' + failed.file.name + ' · ' + failed.error.message +
-            '\n\n파일은 2MB 이하만 공유할 수 있어요.' + (rest ? '\n남은 ' + rest + '개는 첨부된 상태로 두었어요.' : ''));
+        renderFeed();
+        if (failedItems.length) {
+          const rest = pendingFiles[scope].length;
+          alert('파일 ' + failedItems.length + '개를 올리지 못했어요.\n' +
+            failedItems.map(x => '· ' + x.file.name + ' (' + humanSize(x.file.size) + ') · ' + (x.error.message || '오류')).join('\n') +
+            (rest ? '\n\n올리지 못한 파일 ' + rest + '개는 첨부된 상태로 두었어요. 다시 [전송]을 눌러 주세요.' : ''));
         }
         return;
       } else {
@@ -1140,7 +1380,15 @@
       if (item.photo) return `<img class="feed-photo" src="${item.photo}" onclick="zoomPhoto(this.src)" />`;
       const f = item.file;
       if (!f || !f.url) return '';
+      // v27: 2MB 초과 파일은 외부 임시 저장소 링크(청록 칩)로 보여 준다
+      const isExt = (f.via && f.via !== 'ntfy') || !/^https?:\/\/([^/]*\.)?ntfy\.sh\//i.test(String(f.url));
       const expired = f.expires && (Date.now() / 1000 > f.expires);
+      if (isExt) {
+        const host = (f.via && f.via !== 'ext') ? f.via : '외부 링크';
+        const note = expired ? '보관 만료' : (f.retention || '보관 기간 확인 필요');
+        const label = `<span class="file-ico">☁️</span><span>${hl(f.name, q)}<span class="file-meta">${humanSize(f.size)} · ${escHtml(host)} · ${escHtml(note)}</span></span>`;
+        return `<a class="file-chip ext" href="${escHtml(f.url)}" target="_blank" rel="noopener">${label}</a>`;
+      }
       if (isImageFile({ type: f.type || '', name: f.name || '' })) {
         if (expired) return `<div class="file-chip"><span class="file-ico">🖼️</span><span>${hl(f.name, q)}<span class="file-meta">${humanSize(f.size)} · 보관 만료(3시간)</span></span></div>`;
         return `<img class="feed-photo" src="${f.url}" alt="${escHtml(f.name)}" onclick="zoomPhoto(this.src)" />
@@ -1152,8 +1400,11 @@
         : `<a class="file-chip" href="${f.url}" target="_blank" rel="noopener">${label}</a>`;
     }
 
-    /* ===== v26 · 대회의장 메시지·키워드 검색 ===== */
+    /* ===== v26 · 대회의장 메시지·키워드 검색 / v27 · 태그·작성자 필터, 여러 단어 AND 검색 ===== */
     const feedSearch = { Lobby: '', Full: '' };
+    const feedFilter = { Lobby: { tag: 'all', author: '' }, Full: { tag: 'all', author: '' } };
+    const searchTimer = { Lobby: 0, Full: 0 };
+    let fullHistoryPulled = false;
     const FEED_TAGS = {
       memo: ['tag-all', '📌 @all 전체지시'],
       urgent: ['tag-urgent', '🔥 5분내 처리'],
@@ -1183,31 +1434,49 @@
       return [feedTextOf(item), feedAuthorOf(item), key, feedTagMeta(key)[1], feedFileOf(item)]
         .join(' ').toLowerCase();
     }
-    function feedMatches(item, q) {
-      if (!q) return true;
-      return feedHaystack(item).indexOf(q) !== -1;
+    function feedFilterActive(scope) {
+      const f = feedFilter[scope] || {};
+      return !!((f.tag && f.tag !== 'all') || f.author);
     }
-    /* 검색어 하이라이트(HTML 이스케이프 후 일치 부분만 <mark>) */
+    /* 검색어는 공백으로 나눈 단어가 모두 들어 있어야 맞는 것으로 본다 (예: “쿠팡 재고”) */
+    function feedMatches(item, q, filter) {
+      const f = filter || { tag: 'all', author: '' };
+      if (f.tag && f.tag !== 'all' && ((item && item.tag) || 'memo') !== f.tag) return false;
+      if (f.author && feedAuthorOf(item) !== f.author) return false;
+      const tokens = String(q || '').split(/\s+/).filter(Boolean);
+      if (!tokens.length) return true;
+      const hay = feedHaystack(item);
+      return tokens.every(t => hay.indexOf(t) !== -1);
+    }
+    /* 검색어 하이라이트(HTML 이스케이프 후 일치 부분만 <mark>) — 단어별로 표시 */
     function hl(value, q) {
       const safe = escHtml(value);
-      const needle = escHtml(String(q === undefined || q === null ? '' : q).trim());
-      if (!needle) return safe;
-      // 정규식 대신 문자열 비교로 일치 부분만 감싼다(특수문자·이모지 안전)
-      const hay = safe.toLowerCase();
-      const ndl = needle.toLowerCase();
-      let out = '', from = 0, at;
-      while (ndl && (at = hay.indexOf(ndl, from)) !== -1) {
-        out += safe.slice(from, at) + '<mark class="hl">' + safe.slice(at, at + ndl.length) + '</mark>';
-        from = at + ndl.length;
+      const tokens = String(q === undefined || q === null ? '' : q).trim().split(/\s+/)
+        .filter(Boolean).map(t => escHtml(t).toLowerCase()).filter(Boolean);
+      if (!tokens.length) return safe;
+      const lower = safe.toLowerCase();
+      let out = '', i = 0;
+      while (i < safe.length) {
+        let hitLen = 0;
+        for (const ndl of tokens) {
+          if (ndl && lower.substr(i, ndl.length) === ndl && ndl.length > hitLen) hitLen = ndl.length;
+        }
+        if (hitLen) {
+          out += '<mark class="hl">' + safe.slice(i, i + hitLen) + '</mark>';
+          i += hitLen;
+        } else {
+          out += safe.charAt(i);
+          i += 1;
+        }
       }
-      return out + safe.slice(from);
+      return out;
     }
 
     function feedItemHtml(item, q) {
       const key = item.tag || 'memo';
       const [cls, label] = feedTagMeta(key);
       const imgHtml = renderAttachment(item, q);
-      const hit = q && feedMatches(item, q) ? ' hit' : '';
+      const hit = q ? ' hit' : '';
       return `
           <div class="feed-item ${key === 'memo' ? 'all-memo' : ''}${hit}">
             <div class="feed-meta">
@@ -1224,47 +1493,109 @@
     }
 
     function feedEmptyHtml(scope, q) {
-      if (!q) {
+      const filtered = feedFilterActive(scope);
+      if (!q && !filtered) {
         return `<div class="feed-empty"><div class="fe-ico">🏛️</div><div class="fe-title">아직 대회의장 글이 없어요</div><div class="fe-sub">첫 보고를 남겨 보세요.</div></div>`;
       }
       const raw = String(feedSearch[scope] || '').trim();
-      return `<div class="feed-empty"><div class="fe-ico">🔍</div><div class="fe-title">‘${escHtml(raw)}’ 검색 결과가 없어요</div><div class="fe-sub">메시지·작성자·태그·파일명에서 찾아봤어요. 다른 키워드로 검색해 보세요.</div></div>`;
+      const what = [raw ? `‘${escHtml(raw)}’` : '', filtered ? '선택한 필터' : ''].filter(Boolean).join(' + ');
+      const resetBtn = filtered ? `<button class="btn-3d" style="margin-top:10px;" onclick="resetFeedFilter('${scope}')">필터 초기화</button>` : '';
+      return `<div class="feed-empty"><div class="fe-ico">🔍</div><div class="fe-title">${what} 검색 결과가 없어요</div><div class="fe-sub">메시지·작성자·태그·파일명에서 찾아봤어요. 다른 키워드로 검색하거나 필터를 풀어 보세요.</div>${resetBtn}</div>`;
+    }
+
+    function paintFeedFilterUi(scope) {
+      const f = feedFilter[scope] || { tag: 'all', author: '' };
+      const wrap = document.getElementById('feedFilters' + scope);
+      if (wrap) {
+        Array.prototype.forEach.call(wrap.querySelectorAll('.ff-chip[data-tag]'), btn => {
+          btn.classList.toggle('on', (btn.dataset.tag || 'all') === (f.tag || 'all'));
+        });
+      }
+      const sel = document.getElementById('authorFilter' + scope);
+      if (sel) {
+        const authors = Array.from(new Set(feed.map(feedAuthorOf).filter(Boolean)));
+        const sig = authors.join('|');
+        if (sel.dataset.sig !== sig) {
+          sel.dataset.sig = sig;
+          sel.innerHTML = ['<option value="">👥 작성자 전체</option>']
+            .concat(authors.map(a => '<option value="' + escHtml(a) + '">' + escHtml(a) + '</option>')).join('');
+        }
+        sel.value = f.author || '';
+        if (sel.value !== (f.author || '')) sel.value = '';   // 목록에서 사라진 작성자면 전체로
+      }
+      const reset = document.getElementById('filterReset' + scope);
+      if (reset) reset.classList.toggle('show', feedFilterActive(scope));
     }
 
     function renderFeedScope(scope, listId) {
       const q = String(feedSearch[scope] || '').trim().toLowerCase();
-      const items = q ? feed.filter(item => feedMatches(item, q)) : feed.slice();
+      const filter = feedFilter[scope] || { tag: 'all', author: '' };
+      const active = !!q || feedFilterActive(scope);
+      const items = active ? feed.filter(item => feedMatches(item, q, filter)) : feed.slice();
       const list = document.getElementById(listId);
       if (list) {
         list.innerHTML = items.length ? items.map(item => feedItemHtml(item, q)).join('') : feedEmptyHtml(scope, q);
       }
       const cnt = document.getElementById('searchCount' + scope);
       if (cnt) {
-        cnt.textContent = q ? `${items.length}건 / 전체 ${feed.length}건` : `전체 ${feed.length}건`;
-        cnt.classList.toggle('active', !!q);
+        cnt.textContent = active ? `${items.length}건 / 전체 ${feed.length}건` : `전체 ${feed.length}건`;
+        cnt.classList.toggle('active', active);
       }
       const clr = document.getElementById('searchClear' + scope);
       if (clr) clr.classList.toggle('show', !!String(feedSearch[scope] || '').length);
+      paintFeedFilterUi(scope);
     }
 
     function renderFeed() {
       renderFeedScope('Lobby', 'feedListLobby');
       renderFeedScope('Full', 'feedListFull');
     }
-    function onFeedSearch(scope, value) {
+    function feedListId(scope) {
+      return scope === 'Lobby' ? 'feedListLobby' : 'feedListFull';
+    }
+    /* v27: 입력하는 동안은 120ms 쉬었다가 그린다. 로비와 전체화면 검색어는 서로 같이 따라간다. */
+    function onFeedSearch(scope, value, mirror) {
       feedSearch[scope] = value;
-      renderFeedScope(scope, scope === 'Lobby' ? 'feedListLobby' : 'feedListFull');
+      const other = scope === 'Lobby' ? 'Full' : 'Lobby';
+      const together = mirror !== false;
+      if (together) {
+        feedSearch[other] = value;
+        const oi = document.getElementById('search' + other);
+        if (oi && oi.value !== value) oi.value = value;
+      }
+      // 처음 검색할 때 서버에 남아 있는 더 오랜 기록까지 한 번 끌어온다
+      if (!fullHistoryPulled && String(value).trim().length >= 2) {
+        fullHistoryPulled = true;
+        try { syncSharedFeed({ since: 'all' }); } catch (e) {}
+      }
+      clearTimeout(searchTimer[scope]);
+      searchTimer[scope] = setTimeout(() => {
+        renderFeedScope(scope, feedListId(scope));
+        if (together) renderFeedScope(other, feedListId(other));
+      }, 120);
     }
     function setFeedSearch(scope, value) {
       feedSearch[scope] = value;
       const input = document.getElementById('search' + scope);
       if (input && input.value !== value) input.value = value;
-      renderFeedScope(scope, scope === 'Lobby' ? 'feedListLobby' : 'feedListFull');
+      renderFeedScope(scope, feedListId(scope));
     }
     function clearFeedSearch(scope) {
-      setFeedSearch(scope, '');
+      onFeedSearch(scope, '');
       const input = document.getElementById('search' + scope);
       if (input) input.focus();
+    }
+    function setTagFilter(scope, tag) {
+      feedFilter[scope].tag = tag || 'all';
+      renderFeedScope(scope, feedListId(scope));
+    }
+    function setAuthorFilter(scope, author) {
+      feedFilter[scope].author = author || '';
+      renderFeedScope(scope, feedListId(scope));
+    }
+    function resetFeedFilter(scope) {
+      feedFilter[scope] = { tag: 'all', author: '' };
+      renderFeedScope(scope, feedListId(scope));
     }
 
     function renderChecks() {
@@ -1348,7 +1679,7 @@
     }
 
     /* ===================== v23 · 로그인 잠금 + 암호문 복호화 ===================== */
-    const SECURE_URL = 'secure.json?v=26';
+    const SECURE_URL = 'secure.json?v=27';
     const SESSION_KEY = 'dm_session_v1';
     const SESSION_DAYS = 30;
     const AAD_PREFIX = 'drmuseum-office|v1|';
@@ -1495,6 +1826,17 @@
 
       if (location.hash === '#hall') goRoute('hall');
       window.addEventListener('hashchange', () => goRoute(location.hash === '#hall' ? 'hall' : 'lobby'));
+      // v27: '/' 키를 누르면 대회의장 검색창으로 바로 간다 (입력 중에는 건드리지 않는다)
+      try {
+        document.addEventListener('keydown', e => {
+          if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+          const t = e.target;
+          if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+          if (e.preventDefault) e.preventDefault();
+          const input = document.getElementById(document.body.classList.contains('hall-only') ? 'searchFull' : 'searchLobby');
+          if (input) { input.focus(); try { input.select(); } catch (_) {} }
+        });
+      } catch (e) { console.warn('[init] 검색 단축키 실패', e); }
       try { initDropZones(); } catch (e) { console.warn('[init] 드래그 앤 드롭 초기화 실패', e); }
       try { createStageActors('lobbyStage', false); } catch (e) { console.warn('[init] lobbyStage 실패', e); }
       try { createStageActors('hallStage', true); } catch (e) { console.warn('[init] hallStage 실패', e); }
@@ -1525,13 +1867,26 @@
         const dt = new Date(ev.time * 1000);
         const hhmm = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
         const sender = p.sender || '👑 뮤지엄 대장님';
+        // v27: 2MB 초과 파일은 본문(JSON)의 file.url 로 오고, 2MB 이하는 ntfy attachment 로 온다
+        const pFile = (p.file && p.file.url) ? {
+          url: p.file.url,
+          page: p.file.page || '',
+          name: p.file.name || (ev.attachment && ev.attachment.name) || 'file',
+          size: p.file.size || 0,
+          type: p.file.type || '',
+          expires: p.file.expires || 0,
+          via: p.file.via || 'ext',
+          retention: p.file.retention || ''
+        } : null;
         const att = ev.attachment ? {
           url: ev.attachment.url || '',
           name: (p.file && p.file.name) || ev.attachment.name || 'file',
           size: ev.attachment.size || (p.file && p.file.size) || 0,
           type: ev.attachment.type || (p.file && p.file.type) || '',
-          expires: ev.attachment.expires || 0
-        } : null;
+          expires: ev.attachment.expires || 0,
+          via: 'ntfy',
+          retention: ''
+        } : pFile;
         const text = p.text || p.message || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : '');
         const seenId = feed.some(x => x.ntfyId === ev.id);
         const keyOf = x => (x.author || '') + '|' + (x.text || '') + '|' + ((x.file && x.file.name) || '');
