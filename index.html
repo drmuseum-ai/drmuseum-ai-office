@@ -140,14 +140,14 @@
       position: relative;
       width: 100%;
       height: 400px;
-      background: url('room-bg.jpg?v=27') center bottom / cover no-repeat;
+      background: url('room-bg.jpg?v=28') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
     .andy-stage.hall-stage {
       height: 450px;
-      background: url('hall-bg.jpg?v=27') center bottom / cover no-repeat;
+      background: url('hall-bg.jpg?v=28') center bottom / cover no-repeat;
     }
 
     .wood-floor-lines { display: none; }
@@ -278,6 +278,91 @@
     .preview-name { font-size: 12px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .preview-meta { font-size: 11px; font-weight: 600; color: var(--text-muted); }
     .preview-x { border: 1px solid var(--border); background: #fff; border-radius: 999px; width: 22px; height: 22px; cursor: pointer; font-size: 12px; line-height: 1; flex: 0 0 auto; }
+
+    /* ===== v28 · 화면 전체 드래그 앤 드롭 · 폴더 선택 ===== */
+    #globalDrop {
+      position: fixed; inset: 0; z-index: 9998; display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(22, 163, 74, 0.10); backdrop-filter: blur(1.5px);
+      pointer-events: none;
+    }
+    #globalDrop.on { display: flex; }
+    #globalDrop .gdrop-card {
+      background: rgba(255, 255, 255, 0.97); border: 3px dashed #16a34a; border-radius: 22px;
+      padding: 22px 30px; text-align: center; color: #14532d; max-width: min(92vw, 560px);
+      box-shadow: 0 20px 44px rgba(6, 78, 59, 0.24);
+    }
+    #globalDrop .gdrop-ico { font-size: 44px; line-height: 1; animation: dropBounce 1s ease-in-out infinite; }
+    #globalDrop .gdrop-title { margin-top: 6px; font-size: 18px; font-weight: 900; letter-spacing: -0.01em; }
+    #globalDrop .gdrop-sub { margin-top: 4px; font-size: 12.5px; font-weight: 700; color: #166534; }
+    #globalDrop .gdrop-where {
+      margin-top: 10px; display: inline-block; font-size: 12px; font-weight: 900;
+      background: #dcfce7; border: 1.5px solid #86efac; border-radius: 999px; padding: 4px 12px; color: #14532d;
+    }
+    body.drop-active .drop-zone[data-scope].dragging .drop-overlay { opacity: 1; visibility: visible; }
+
+    /* ===== v28 · 모바일 대회의장 가로폭 맞춤 (긴 URL·파일명·flex 자식이 100%를 넘지 않게) ===== */
+    html, body { max-width: 100%; }
+    .topbar, .topbar-inner, .container, .view-section { width: 100%; max-width: 100%; }
+    .container > *, .view-section > *, .two-col > *, .hall-panel > * { min-width: 0; }
+    .two-col { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); }
+    .hall-panel, .stage-card, .drop-zone, .composer-box, .composer-row,
+    .feed-list, .feed-item, .feed-search, .feed-filters, .mention-chips, .upload-status {
+      min-width: 0; max-width: 100%;
+    }
+    .feed-list { overflow-x: hidden; }
+    .feed-item { overflow-wrap: anywhere; }
+    /* 메시지 본문은 줄바꿈을 살리되(pre-line) 긴 주소·파일명은 칸 안에서 접는다 */
+    .feed-text { white-space: pre-line; overflow-wrap: anywhere; word-break: break-word; }
+    .feed-meta { flex-wrap: wrap; row-gap: 4px; min-width: 0; }
+    .feed-meta > span { min-width: 0; }
+    .feed-author { overflow-wrap: anywhere; }
+    .file-chip { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+    .file-chip > span, .file-meta { min-width: 0; overflow-wrap: anywhere; }
+    .feed-photo, .preview-thumb, #photoModal img, #zoomImg { max-width: 100%; height: auto; }
+    .composer-row select { max-width: 100%; min-width: 0; }
+    .composer-row input[type="text"] { min-width: 0; flex: 1 1 150px; max-width: 100%; }
+    .preview-item, .preview-name { min-width: 0; overflow-wrap: anywhere; }
+    .attach-hint, .hall-top p { overflow-wrap: anywhere; }
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 12px; }
+      .topbar-actions { gap: 6px; }
+      .pill-live { font-size: 11px; padding: 5px 9px; }
+      .brand { gap: 8px; }
+      .brand h1 { font-size: 16px; flex-wrap: wrap; }
+      .brand p { font-size: 11px; }
+      .btn-3d { font-size: 12px; padding: 6px 10px; }
+      .container { padding: 10px 10px 20px; gap: 12px; }
+      .view-section { gap: 12px; }
+      .hall-panel { padding: 13px 12px; border-radius: 18px; gap: 11px; }
+      .stage-card { border-radius: 18px; }
+      .hall-top { flex-direction: column; align-items: stretch; gap: 8px; }
+      .nav-pills { gap: 6px; }
+      .nav-pill { font-size: 11.5px; padding: 6px 10px; }
+      .composer-box { padding: 10px; }
+      .composer-row { gap: 6px; }
+      .composer-row select { flex: 1 1 calc(50% - 3px); width: auto; font-size: 12.5px; padding: 8px 9px; }
+      .composer-row input[type="text"] { flex: 1 1 100%; font-size: 13px; padding: 9px 10px; }
+      .composer-row .btn-3d { flex: 0 0 auto; justify-content: center; }
+      .feed-search { padding: 6px 8px 6px 10px; gap: 6px; }
+      .feed-filters { gap: 5px; }
+      .ff-chip { font-size: 10.5px; padding: 3px 8px; }
+      .ff-select { flex: 1 1 100%; max-width: 100%; font-size: 11px; }
+      .mention-chips { gap: 5px; }
+      .mention-chip { font-size: 11px; padding: 4px 9px; }
+      .feed-list, #view-hall .feed-list { max-height: 62vh; }
+      .feed-item { padding: 10px 11px; border-radius: 13px; }
+      .preview-bar, .photo-preview-bar { flex-direction: column; align-items: stretch; }
+      #globalDrop .gdrop-card { padding: 18px 16px; }
+      #globalDrop .gdrop-title { font-size: 16px; }
+    }
+    @media (max-width: 400px) {
+      .container { padding: 8px 8px 18px; }
+      .hall-panel { padding: 11px 9px; }
+      .composer-row select { flex: 1 1 100%; }
+      .feed-meta { font-size: 11.5px; }
+      .tag { font-size: 10px; padding: 2px 7px; }
+    }
 
     /* ===== v27 · 검색 필터 · 업로드 진행률 ===== */
     .feed-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -460,6 +545,16 @@
   </style>
 </head>
 <body class="locked">
+  <!-- ===== v28 · 화면 어디에나 파일·폴더를 끌어다 놓을 수 있게 알려 주는 안내 ===== -->
+  <div id="globalDrop" aria-hidden="true">
+    <div class="gdrop-card">
+      <div class="gdrop-ico">📥</div>
+      <div class="gdrop-title">여기에 놓으면 바로 첨부돼요</div>
+      <div class="gdrop-sub">파일·폴더 여러 개 한 번에(최대 20개) · 파일당 100MB</div>
+      <div class="gdrop-where" data-drop-where>🏛️ 대회의장</div>
+    </div>
+  </div>
+
   <!-- ===== v23 · 로그인 잠금 화면 (로그인 전에는 오피스 내용이 DOM 에 렌더되지 않습니다) ===== -->
   <div class="lock-screen" id="lockScreen">
     <form class="lock-card" onsubmit="handleLogin(event)">
@@ -481,7 +576,7 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png?v=27" alt="우디 네이버대장" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=28" alt="우디 네이버대장" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -489,7 +584,7 @@
         </div>
         <div class="topbar-actions">
           <span class="pill-live"><span class="dot-pulse"></span> 8/8 온라인</span>
-          <span class="pill-live" title="오피스 버전">v27 · 검색 필터 · 파일 100MB</span>
+          <span class="pill-live" title="오피스 버전">v28 · 전체 드래그 · 📁 폴더 · 모바일 폭</span>
           <button class="btn-3d" onclick="refreshSync()">🔄 새로고침</button>
           <button class="btn-3d" onclick="openInviteModal()">🔑 멤버별 접속 안내</button>
           <button class="btn-3d btn-gold" id="bossModeBtn" onclick="toggleBossMode()">👑 대장님 모드 ON</button>
@@ -607,7 +702,9 @@
                 </select>
                 <input id="msgInputLobby" type="text" placeholder="보고 또는 전체 지시를 입력하세요. (📎 또는 끌어다 놓기)" onkeydown="if(event.key==='Enter') addHallMessage('Lobby')" />
                 <input id="fileInputLobby" type="file" multiple style="display:none" onchange="handleAttach(event, 'Lobby')" />
+                <input id="dirInputLobby" type="file" webkitdirectory directory multiple style="display:none" onchange="handleAttach(event, 'Lobby')" />
                 <button class="btn-3d" title="사진·파일 첨부 (파일당 100MB)" onclick="document.getElementById('fileInputLobby').click()">📎</button>
+                <button class="btn-3d" title="폴더째 첨부 (폴더 안 파일을 모아 최대 20개)" onclick="document.getElementById('dirInputLobby').click()">📁</button>
                 <button class="btn-3d btn-blue" id="sendBtnLobby" onclick="addHallMessage('Lobby')">전송</button>
               </div>
               <div class="attach-hint">📎 파일당 100MB까지(한 번에 20개) · 2MB 이하=공용 서버 3시간 보관 / 2MB 초과=외부 임시 링크로 공유 · 폴더째 끌어다 놓아도 됩니다</div>
@@ -696,7 +793,9 @@
                 </select>
                 <input id="msgInputFull" type="text" placeholder="대회의장에 지시를 입력하거나 사진·파일을 끌어다 놓으세요..." onkeydown="if(event.key==='Enter') addHallMessage('Full')" />
                 <input id="fileInputFull" type="file" multiple style="display:none" onchange="handleAttach(event, 'Full')" />
+                <input id="dirInputFull" type="file" webkitdirectory directory multiple style="display:none" onchange="handleAttach(event, 'Full')" />
                 <button class="btn-3d" title="사진·파일 첨부 (파일당 100MB)" onclick="document.getElementById('fileInputFull').click()">📎</button>
+                <button class="btn-3d" title="폴더째 첨부 (폴더 안 파일을 모아 최대 20개)" onclick="document.getElementById('dirInputFull').click()">📁</button>
                 <button class="btn-3d btn-blue" id="sendBtnFull" onclick="addHallMessage('Full')">전송</button>
               </div>
               <div class="attach-hint">📎 파일당 100MB까지(한 번에 20개) · 2MB 이하=공용 서버 3시간 보관 / 2MB 초과=외부 임시 링크로 공유 · 폴더째 끌어다 놓아도 됩니다</div>
@@ -1036,71 +1135,131 @@
       return !!(dt.items && Array.prototype.some.call(dt.items, it => it.kind === 'file'));
     }
     /* v27: 끌어온 항목을 파일 목록으로 바꿔 준다 — 폴더를 통째로 끌어와도 안쪽 파일까지 모은다 */
-    function collectDroppedFiles(dt) {
+    /* v28: drop 이벤트가 끝나면 dt.files 가 빈 배열로 비는 브라우저(Chrome/Edge)가 있어,
+       이벤트 시작 시점에 동기적으로 확보한 fallbackFiles 를 함께 받아 항상 되돌아갈 곳을 남긴다 */
+    function collectDroppedFiles(dt, fallbackFiles) {
+      const syncFiles = Array.prototype.slice.call(fallbackFiles || (dt && dt.files) || []);
       const items = dt && dt.items ? Array.prototype.slice.call(dt.items) : [];
-      const entries = items.map(it => (it.webkitGetAsEntry ? it.webkitGetAsEntry() : null)).filter(Boolean);
-      if (!entries.length) return Promise.resolve(Array.from((dt && dt.files) || []));
+      let entries = [];
+      try {
+        entries = items.map(it => (it && it.webkitGetAsEntry && it.kind === 'file' ? it.webkitGetAsEntry() : null)).filter(Boolean);
+      } catch (_) { entries = []; }
+      if (!entries.length) return Promise.resolve(syncFiles);
       const out = [];
+      const HARD_CAP = MAX_FILES_PER_SEND * 5; // 아주 큰 폴더를 통째로 끌어와도 끝없이 돌지 않게
       const walk = entry => {
-        if (!entry) return Promise.resolve();
+        if (!entry || out.length >= HARD_CAP) return Promise.resolve();
         if (entry.isFile) {
-          return new Promise(resolve => entry.file(f => { out.push(f); resolve(); }, () => resolve()));
+          return new Promise(resolve => {
+            try { entry.file(f => { if (out.length < HARD_CAP) out.push(f); resolve(); }, () => resolve()); }
+            catch (_) { resolve(); }
+          });
         }
         if (!entry.isDirectory) return Promise.resolve();
         const reader = entry.createReader();
-        const readBatch = () => new Promise(resolve => reader.readEntries(list => resolve(list || []), () => resolve([])));
+        const readBatch = () => new Promise(resolve => {
+          try { reader.readEntries(list => resolve(list || []), () => resolve([])); }
+          catch (_) { resolve([]); }
+        });
         const loop = () => readBatch().then(batch => {
-          if (!batch.length) return out.length;
+          if (!batch.length || out.length >= HARD_CAP) return out.length;
           return Promise.all(batch.map(walk)).then(loop);
         });
-        return loop();
+        return loop().catch(() => out.length);
       };
-      return Promise.all(entries.map(walk)).then(() => (out.length ? out : Array.from((dt && dt.files) || [])));
+      return Promise.all(entries.map(walk))
+        .then(() => (out.length ? out : syncFiles))
+        .catch(() => syncFiles);
     }
-    function initDropZones() {
-      document.querySelectorAll('.drop-zone[data-scope]').forEach(zone => {
-        const scope = zone.dataset.scope;
-        let depth = 0;
-        const setOn = on => zone.classList.toggle('dragging', on);
-        zone.addEventListener('dragenter', e => {
-          if (!isFileDrag(e)) return;
-          e.preventDefault(); e.stopPropagation();
-          depth++;
-          setOn(true);
-        });
-        zone.addEventListener('dragover', e => {
-          if (!isFileDrag(e)) return;
-          e.preventDefault(); e.stopPropagation();
-          try { e.dataTransfer.dropEffect = 'copy'; } catch (_) {}
-          if (!zone.classList.contains('dragging')) setOn(true);
-        });
-        zone.addEventListener('dragleave', e => {
-          if (!isFileDrag(e)) return;
-          depth = Math.max(0, depth - 1);
-          if (depth === 0) setOn(false);
-        });
-        zone.addEventListener('drop', e => {
-          if (!isFileDrag(e)) return;
-          e.preventDefault(); e.stopPropagation();
-          depth = 0; setOn(false);
-          // v27: 여러 파일·폴더를 한 번에 끌어와도 모두 큐에 담는다
-          collectDroppedFiles(e.dataTransfer).then(list => addFilesToPending(list, scope)).catch(err => {
-            console.warn('[drop] 파일 읽기 실패', err);
-            addFilesToPending(e.dataTransfer.files, scope);
-          });
-        });
+    /* v28: 지금 받을 곳 — 전체화면 대회의장(body.hall-only)이면 Full, 로비 대회의실이면 Lobby */
+    function activeDropScope() {
+      return document.body.classList.contains('hall-only') ? 'Full' : 'Lobby';
+    }
+    function dropBlocked() {
+      if (document.body.classList.contains('locked')) return true;      // 로그인 전
+      if (document.querySelector('.modal-backdrop.open')) return true;  // 사진 확대·초대 안내가 열려 있을 때
+      return false;
+    }
+    function scopeOfDropTarget(t) {
+      const zone = t && t.closest ? t.closest('.drop-zone[data-scope]') : null;
+      return zone && zone.dataset.scope ? zone.dataset.scope : activeDropScope();
+    }
+    /* v28: 드래그 중 안내 — 화면 전체 안내판과 해당 drop-zone 강조를 함께 켜고 끈다 */
+    function setDropHint(on, scope) {
+      const sc = scope || activeDropScope();
+      const g = document.getElementById('globalDrop');
+      if (g) {
+        const where = g.querySelector('[data-drop-where]');
+        if (where) where.textContent = sc === 'Full' ? '🏛️ 전체화면 대회의장에 첨부' : '🏛️ 로비 대회의실에 첨부';
+        g.classList.toggle('on', !!on);
+      }
+      document.body.classList.toggle('drop-active', !!on);
+      document.querySelectorAll('.drop-zone[data-scope]').forEach(z => z.classList.toggle('dragging', !!on && z.dataset.scope === sc));
+    }
+    function revealComposer(scope) {
+      if (scope === 'Lobby' && !document.body.classList.contains('hall-only')) {
+        const panel = document.getElementById('tab-hall-inline');
+        if (panel && panel.style.display === 'none') {
+          const pill = document.querySelector('.nav-pill');
+          if (pill) switchTab('hall-inline', pill);
+        }
+      }
+      const zone = document.querySelector('.drop-zone[data-scope="' + scope + '"]');
+      if (zone && zone.scrollIntoView) {
+        try { zone.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) { zone.scrollIntoView(); }
+      }
+    }
+    function takeDroppedFiles(dt, fallbackFiles, scope) {
+      collectDroppedFiles(dt, fallbackFiles).then(list => {
+        const files = (list && list.length) ? list : fallbackFiles;
+        if (!files || !files.length) {
+          alert('놓은 항목에서 파일을 찾지 못했어요.\n폴더는 화면에 끌어다 놓거나 📁 버튼으로 골라 주세요.');
+          return;
+        }
+        revealComposer(scope);
+        addFilesToPending(files, scope);
+      }).catch(err => {
+        console.warn('[drop] 파일 읽기 실패', err);
+        if (fallbackFiles && fallbackFiles.length) { revealComposer(scope); addFilesToPending(fallbackFiles, scope); }
       });
-      // 채팅창 밖에 떨어뜨렸을 때 브라우저가 파일을 열어 버리는 것을 막는다
-      window.addEventListener('dragover', e => { if (isFileDrag(e)) e.preventDefault(); });
+    }
+    /* v28: 대회의장 화면 어디에 놓아도 첨부되도록 — 드래그 카운터는 window 한 곳에서만 센다 */
+    function initDropZones() {
+      let depth = 0;
+      const reset = () => { depth = 0; setDropHint(false); };
+      window.addEventListener('dragenter', e => {
+        if (!isFileDrag(e) || dropBlocked()) return;
+        e.preventDefault();
+        depth++;
+        setDropHint(true, scopeOfDropTarget(e.target));
+      });
+      window.addEventListener('dragover', e => {
+        if (!isFileDrag(e) || dropBlocked()) return;
+        e.preventDefault();
+        try { e.dataTransfer.dropEffect = 'copy'; } catch (_) {}
+        setDropHint(true, scopeOfDropTarget(e.target));
+      });
+      window.addEventListener('dragleave', e => {
+        if (!isFileDrag(e)) return;
+        const to = e.relatedTarget;
+        depth = Math.max(0, depth - 1);
+        // 창 밖으로 나갔거나(relatedTarget 없음) 남은 항목이 없으면 안내를 바로 끈다
+        if (!to || depth === 0) reset();
+      });
       window.addEventListener('drop', e => {
         if (!isFileDrag(e)) return;
-        const t = e.target;
-        if (t && t.closest && t.closest('.drop-zone[data-scope]')) return;
         e.preventDefault();
+        const scope = scopeOfDropTarget(e.target);
+        // v28: dt.files 는 drop 처리 뒤 비므로 여기서 동기적으로 먼저 확보해 둔다
+        const fallbackFiles = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+        reset();
+        if (dropBlocked()) return;
+        takeDroppedFiles(e.dataTransfer, fallbackFiles, scope);
       });
-      window.addEventListener('dragend', () => {
-        document.querySelectorAll('.drop-zone.dragging').forEach(z => z.classList.remove('dragging'));
-      });
+      // 끌기를 그만두거나 창을 벗어나면 안내가 남지 않게
+      window.addEventListener('dragend', reset);
+      window.addEventListener('blur', reset);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
     }
     function zoomPhoto(src) {
       document.getElementById('zoomImg').src = src;
@@ -1237,7 +1396,7 @@
               via: 'ntfy',
               retention: ''
             } : pFile;
-            shared.push({ id: ev.id, ntfyId: ev.id, ts: ev.time || 0, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || p.message || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : ''), photo: '', file: att });
+            shared.push({ id: ev.id, ntfyId: ev.id, ts: ev.time || 0, tag: p.tag || 'memo', author: p.sender || '👑 뮤지엄 대장님', time: hhmm, text: p.text || p.msg || p.message || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : ''), photo: '', file: att });
           } catch(e) {}
         }
         if (shared.length) {
@@ -1681,7 +1840,7 @@
     }
 
     /* ===================== v23 · 로그인 잠금 + 암호문 복호화 ===================== */
-    const SECURE_URL = 'secure.json?v=27';
+    const SECURE_URL = 'secure.json?v=28';
     const SESSION_KEY = 'dm_session_v1';
     const SESSION_DAYS = 30;
     const AAD_PREFIX = 'drmuseum-office|v1|';
@@ -1889,7 +2048,7 @@
           via: 'ntfy',
           retention: ''
         } : pFile;
-        const text = p.text || p.message || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : '');
+        const text = p.text || p.msg || p.message || (att ? '📎 ' + att.name + ' 파일을 공유했습니다.' : '');
         const seenId = feed.some(x => x.ntfyId === ev.id);
         const keyOf = x => (x.author || '') + '|' + (x.text || '') + '|' + ((x.file && x.file.name) || '');
         const seenText = feed.some(x => keyOf(x) === sender + '|' + text + '|' + ((att && att.name) || ''));
