@@ -140,14 +140,14 @@
       position: relative;
       width: 100%;
       height: 400px;
-      background: url('room-bg.jpg?v=28') center bottom / cover no-repeat;
+      background: url('room-bg.jpg?v=29') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
     .andy-stage.hall-stage {
       height: 450px;
-      background: url('hall-bg.jpg?v=28') center bottom / cover no-repeat;
+      background: url('hall-bg.jpg?v=29') center bottom / cover no-repeat;
     }
 
     .wood-floor-lines { display: none; }
@@ -365,6 +365,25 @@
       .tag { font-size: 10px; padding: 2px 7px; }
     }
 
+    /* ===== v29 · 긴 글 7줄 접기 · 피드 7건 페이징 ===== */
+    .feed-text { line-height: 1.55; }
+    .feed-text.clamp {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7;
+      overflow: hidden;
+    }
+    .feed-text.clamp.open {
+      display: block; -webkit-line-clamp: unset; max-height: none !important; overflow: visible;
+    }
+    .feed-more {
+      align-self: flex-start; margin-top: 2px; padding: 4px 11px;
+      border: 1.5px solid var(--border); border-bottom-width: 2.5px; background: #fff;
+      border-radius: 999px; font-size: 11.5px; font-weight: 800; color: #4338ca;
+      font-family: inherit; cursor: pointer; line-height: 1.2;
+    }
+    .feed-more:hover { background: #eef2ff; border-color: #a5b4fc; }
+    .feed-page-btn { display: none; width: 100%; justify-content: center; margin-top: 2px; }
+    .feed-page-btn.show { display: inline-flex; }
+
     /* ===== v27 · 검색 필터 · 업로드 진행률 ===== */
     .feed-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ff-chip {
@@ -577,7 +596,7 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png?v=28" alt="우디 네이버대장" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=29" alt="우디 네이버대장" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -585,7 +604,7 @@
         </div>
         <div class="topbar-actions">
           <span class="pill-live"><span class="dot-pulse"></span> 8/8 온라인</span>
-          <span class="pill-live" title="오피스 버전">v28 · 전체 드래그 · 📁 폴더 · 모바일 폭</span>
+          <span class="pill-live" title="오피스 버전">v29 · 7줄 접기 · 이전 글 더보기</span>
           <button class="btn-3d" onclick="refreshSync()">🔄 새로고침</button>
           <button class="btn-3d" onclick="openInviteModal()">🔑 멤버별 접속 안내</button>
           <button class="btn-3d btn-gold" id="bossModeBtn" onclick="toggleBossMode()">👑 대장님 모드 ON</button>
@@ -668,6 +687,7 @@
               <button class="ff-chip ff-reset" id="filterResetLobby" onclick="resetFeedFilter('Lobby')">필터 초기화 ✕</button>
             </div>
             <div class="feed-list" id="feedListLobby"></div>
+            <button class="btn-3d feed-page-btn" id="feedMoreLobby" type="button" onclick="showMoreFeed('Lobby')">이전 글 더보기</button>
             <div class="mention-chips">
               <button class="mention-chip all-chip" onclick="insertMention('@all ', 'msgInputLobby')">@all 전체</button>
               <button class="mention-chip" onclick="insertMention('@우디네이버대장 ', 'msgInputLobby')">@우디네이버대장</button>
@@ -829,6 +849,7 @@
               <button class="ff-chip ff-reset" id="filterResetFull" onclick="resetFeedFilter('Full')">필터 초기화 ✕</button>
             </div>
             <div class="feed-list" id="feedListFull"></div>
+            <button class="btn-3d feed-page-btn" id="feedMoreFull" type="button" onclick="showMoreFeed('Full')">이전 글 더보기</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <h4 style="font-size:14px;font-weight:900;">📋 회의 결정사항 & 자동 스케줄</h4>
@@ -966,6 +987,8 @@
       document.getElementById('view-hall').classList.toggle('active', route === 'hall');
       location.hash = route === 'hall' ? '#hall' : '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      /* v29: 숨겨진 화면에서는 높이를 잴 수 없으니, 화면이 보인 뒤 7줄 접기를 다시 맞춘다 */
+      applyFeedClamp(document.getElementById(route === 'hall' ? 'feedListFull' : 'feedListLobby'));
     }
     function switchTab(tab, btn) {
       ['hall-inline', 'direct', 'checklist'].forEach(t => {
@@ -973,6 +996,7 @@
       });
       document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
+      if (tab === 'hall-inline') applyFeedClamp(document.getElementById('feedListLobby'));
     }
 
     function insertMention(txt, inputId) {
@@ -1566,6 +1590,11 @@
     const feedSearch = { Lobby: '', Full: '' };
     const feedFilter = { Lobby: { tag: 'all', author: '' }, Full: { tag: 'all', author: '' } };
     const searchTimer = { Lobby: 0, Full: 0 };
+    /* v29: 긴 글은 7줄만 보여 주고 '더보기'로 펼친다. 피드도 한 번에 7건만, '이전 글 더보기'로 7건씩 */
+    const FEED_CLAMP_LINES = 7;
+    const FEED_PAGE_SIZE = 7;
+    const feedShownCount = { Lobby: FEED_PAGE_SIZE, Full: FEED_PAGE_SIZE };
+    const feedOpenIds = new Set();
     let fullHistoryPulled = false;
     const FEED_TAGS = {
       memo: ['tag-all', '📌 @all 전체지시'],
@@ -1634,13 +1663,67 @@
       return out;
     }
 
+    function feedItemKey(item) {
+      if (!item) return '';
+      return String(item.ntfyId || item.id || ((item.time || '') + '|' + feedAuthorOf(item) + '|' + feedTextOf(item).slice(0, 24)));
+    }
+    /* v29: 7줄을 넘는 글에만 '더보기' 버튼을 붙인다 — 실제로 그린 뒤 높이로 잰다 */
+    function applyFeedClamp(root) {
+      if (!root) return;
+      const texts = root.querySelectorAll('.feed-text');
+      Array.prototype.forEach.call(texts, el => {
+        const btn = el.parentElement ? el.parentElement.querySelector('.feed-more') : null;
+        if (el.classList.contains('open')) {
+          el.style.maxHeight = '';
+          if (btn) btn.style.display = '';
+          return;
+        }
+        el.style.maxHeight = '';
+        el.classList.remove('clamp');
+        const full = el.scrollHeight;
+        const cs = getComputedStyle(el);
+        const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 13.5) * 1.55;
+        const maxH = Math.ceil(lh * FEED_CLAMP_LINES) + 1;
+        if (full > maxH + 2) {
+          el.style.maxHeight = maxH + 'px';
+          el.classList.add('clamp');
+          if (btn) btn.style.display = '';
+        } else {
+          if (btn) btn.style.display = 'none';
+        }
+      });
+    }
+    function toggleFeedText(btn) {
+      const item = btn && btn.closest ? btn.closest('.feed-item') : null;
+      const text = item ? item.querySelector('.feed-text') : null;
+      if (!text) return;
+      const open = !text.classList.contains('open');
+      text.classList.toggle('open', open);
+      text.classList.toggle('clamp', !open);
+      text.style.maxHeight = '';
+      const key = item.getAttribute('data-fkey') || '';
+      if (key) { open ? feedOpenIds.add(key) : feedOpenIds.delete(key); }
+      if (!open) applyFeedClamp(item.parentElement || item);
+      btn.textContent = open ? '접기 ▴' : '더보기 ▾';
+    }
+    /* '이전 글 더보기 (나머지 N건)' — 7건씩 더 보여 준다 */
+    function showMoreFeed(scope) {
+      feedShownCount[scope] = (feedShownCount[scope] || FEED_PAGE_SIZE) + FEED_PAGE_SIZE;
+      renderFeedScope(scope, feedListId(scope));
+    }
+    function resetFeedPage(scope) {
+      feedShownCount[scope] = FEED_PAGE_SIZE;
+    }
+
     function feedItemHtml(item, q) {
       const key = item.tag || 'memo';
       const [cls, label] = feedTagMeta(key);
       const imgHtml = renderAttachment(item, q);
       const hit = q ? ' hit' : '';
+      const fkey = escHtml(feedItemKey(item));
+      const open = feedOpenIds.has(feedItemKey(item));
       return `
-          <div class="feed-item ${key === 'memo' ? 'all-memo' : ''}${hit}">
+          <div class="feed-item ${key === 'memo' ? 'all-memo' : ''}${hit}" data-fkey="${fkey}">
             <div class="feed-meta">
               <span class="feed-author">${hl(feedAuthorOf(item), q)}</span>
               <span style="display:flex;align-items:center;gap:6px;">
@@ -1648,7 +1731,8 @@
                 <span style="color:var(--text-muted)">${escHtml(item.time || '')}</span>
               </span>
             </div>
-            <div class="feed-text">${hl(feedTextOf(item), q)}</div>
+            <div class="feed-text${open ? ' clamp open' : ' clamp'}">${hl(feedTextOf(item), q)}</div>
+            <button class="feed-more" type="button" style="display:none" onclick="toggleFeedText(this)">${open ? '접기 ▴' : '더보기 ▾'}</button>
             ${imgHtml}
           </div>
         `;
@@ -1694,9 +1778,19 @@
       const filter = feedFilter[scope] || { tag: 'all', author: '' };
       const active = !!q || feedFilterActive(scope);
       const items = active ? feed.filter(item => feedMatches(item, q, filter)) : feed.slice();
+      /* v29: 기본은 최신 7건만 — '이전 글 더보기'를 누를 때마다 7건씩 더 */
+      const shownCount = Math.max(FEED_PAGE_SIZE, feedShownCount[scope] || FEED_PAGE_SIZE);
+      const shown = items.slice(0, shownCount);
       const list = document.getElementById(listId);
       if (list) {
-        list.innerHTML = items.length ? items.map(item => feedItemHtml(item, q)).join('') : feedEmptyHtml(scope, q);
+        list.innerHTML = items.length ? shown.map(item => feedItemHtml(item, q)).join('') : feedEmptyHtml(scope, q);
+        if (items.length) applyFeedClamp(list);
+      }
+      const more = document.getElementById('feedMore' + scope);
+      if (more) {
+        const rest = Math.max(0, items.length - shown.length);
+        more.classList.toggle('show', rest > 0);
+        more.textContent = rest > 0 ? `이전 글 더보기 (나머지 ${rest}건)` : '이전 글 더보기';
       }
       const cnt = document.getElementById('searchCount' + scope);
       if (cnt) {
@@ -1712,16 +1806,23 @@
       renderFeedScope('Lobby', 'feedListLobby');
       renderFeedScope('Full', 'feedListFull');
     }
+    /* v29: 글꼴·이미지가 늦게 붙어 높이가 바뀌는 경우를 한 번 더 잡아 준다 */
+    window.addEventListener('load', () => {
+      applyFeedClamp(document.getElementById('feedListLobby'));
+      applyFeedClamp(document.getElementById('feedListFull'));
+    });
     function feedListId(scope) {
       return scope === 'Lobby' ? 'feedListLobby' : 'feedListFull';
     }
     /* v27: 입력하는 동안은 120ms 쉬었다가 그린다. 로비와 전체화면 검색어는 서로 같이 따라간다. */
     function onFeedSearch(scope, value, mirror) {
       feedSearch[scope] = value;
+      resetFeedPage(scope);
       const other = scope === 'Lobby' ? 'Full' : 'Lobby';
       const together = mirror !== false;
       if (together) {
         feedSearch[other] = value;
+        resetFeedPage(other);
         const oi = document.getElementById('search' + other);
         if (oi && oi.value !== value) oi.value = value;
       }
@@ -1749,14 +1850,17 @@
     }
     function setTagFilter(scope, tag) {
       feedFilter[scope].tag = tag || 'all';
+      resetFeedPage(scope);
       renderFeedScope(scope, feedListId(scope));
     }
     function setAuthorFilter(scope, author) {
       feedFilter[scope].author = author || '';
+      resetFeedPage(scope);
       renderFeedScope(scope, feedListId(scope));
     }
     function resetFeedFilter(scope) {
       feedFilter[scope] = { tag: 'all', author: '' };
+      resetFeedPage(scope);
       renderFeedScope(scope, feedListId(scope));
     }
 
@@ -1841,7 +1945,7 @@
     }
 
     /* ===================== v23 · 로그인 잠금 + 암호문 복호화 ===================== */
-    const SECURE_URL = 'secure.json?v=28';
+    const SECURE_URL = 'secure.json?v=29';
     const SESSION_KEY = 'dm_session_v1';
     const SESSION_DAYS = 30;
     const AAD_PREFIX = 'drmuseum-office|v1|';
