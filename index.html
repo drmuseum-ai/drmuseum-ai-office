@@ -170,7 +170,7 @@
       cursor: pointer; z-index: 6;
       transition: filter 0.15s ease;
     }
-    .toy-actor:hover { z-index: 20; }
+    .toy-actor:hover { z-index: 120 !important; }
     .toy-actor.walking .toy-img { animation: toyWalk 0.42s infinite alternate ease-in-out; }
     @keyframes toyWalk {
       0% { transform: translateY(0) rotate(-3deg); }
@@ -188,7 +188,7 @@
       opacity: 1;
     }
     .toy-img {
-      width: 112px; height: 124px; object-fit: contain;
+      width: 84px; height: 92px; object-fit: contain;
       filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
       pointer-events: none;
     }
@@ -531,7 +531,9 @@
       .two-col { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
-      .toy-img { width: 78px; height: 78px; }
+      .toy-img { width: 60px; height: 66px; }
+      .toy-tag { font-size: 9.5px; padding: 1.5px 7px; }
+      .toy-speech { font-size: 10px; padding: 2px 7px; }
       .andy-stage { height: 320px; }
     }
     body.hall-only header.topbar,
@@ -628,7 +630,7 @@
         </div>
         <div class="topbar-actions">
           <span class="pill-live"><span class="dot-pulse"></span> 8/8 온라인</span>
-          <span class="pill-live" title="오피스 버전">v30 · 더보기 버튼 클릭영역 확대</span>
+          <span class="pill-live" title="오피스 버전">v31 · 피클 아지트 캐릭터 분산 배치</span>
           <button class="btn-3d" onclick="refreshSync()">🔄 새로고침</button>
           <button class="btn-3d" onclick="openInviteModal()">🔑 멤버별 접속 안내</button>
           <button class="btn-3d btn-gold" id="bossModeBtn" onclick="toggleBossMode()">👑 대장님 모드 ON</button>
@@ -922,6 +924,18 @@
     const uploadBusy = { Lobby: false, Full: false };
     let feed = [], checks = [], threads = {};
 
+    /* v31: 피클 아지트 무대 캐릭터 분산 구역(침대·창가·서랍장·상자·앞마루) + 동선 겹침 방지 */
+    const LOBBY_ZONES = [
+      { cx: 19, cy: 58, rx: 5.5, ry: 3.5 }, // 침대 위(왼쪽 뒤)
+      { cx: 43, cy: 61, rx: 7.5, ry: 3.5 }, // 창가 낮은 책장 앞(중앙 뒤)
+      { cx: 63, cy: 61, rx: 6.5, ry: 3.5 }, // 서랍장 앞(오른쪽 뒤)
+      { cx: 82, cy: 64, rx: 6.0, ry: 3.5 }, // 장난감 상자 뒤·옆
+      { cx: 18, cy: 79, rx: 6.5, ry: 5.0 }, // 침대 앞 파란 러그
+      { cx: 40, cy: 84, rx: 7.0, ry: 5.0 }, // 픽사 공 주변 앞마루
+      { cx: 62, cy: 85, rx: 7.0, ry: 5.0 }, // 나무 블록 앞마루
+      { cx: 83, cy: 84, rx: 6.0, ry: 5.0 }  // 오른쪽 앞마루
+    ];
+
     function createStageActors(stageId, isHall) {
       const stage = document.getElementById(stageId);
       const actors = members.map((m, i) => {
@@ -935,10 +949,36 @@
           <div class="toy-tag">${m.emoji} ${m.name}</div>
         `;
         stage.appendChild(el);
-        const startX = isHall ? m.seat[0] : 13 + i * 14.8;
-        const startY = isHall ? m.seat[1] : 76 + (i % 2) * 14;
-        return { m, el, x: startX, y: startY, tx: startX, ty: startY, wait: i * 22, lineIdx: 0 };
+        const zone = LOBBY_ZONES[i % LOBBY_ZONES.length];
+        const startX = isHall ? m.seat[0] : zone.cx;
+        const startY = isHall ? m.seat[1] : zone.cy;
+        return { m, el, zone, x: startX, y: startY, tx: startX, ty: startY, wait: i * 18, lineIdx: 0 };
       });
+
+      function isSpotFree(nx, ny, self) {
+        return actors.every(other => {
+          if (other === self) return true;
+          const dCur = Math.hypot((nx - other.x) / 13, (ny - other.y) / 10);
+          const dTgt = Math.hypot((nx - other.tx) / 13, (ny - other.ty) / 10);
+          return dCur >= 1 && dTgt >= 0.85;
+        });
+      }
+
+      function pickRoamTarget(a) {
+        for (let t = 0; t < 14; t++) {
+          let nx, ny;
+          if (isHall) {
+            nx = 12 + Math.random() * 76;
+            ny = 62 + Math.random() * 28;
+          } else {
+            const z = a.zone;
+            nx = Math.max(9, Math.min(91, z.cx + (Math.random() * 2 - 1) * z.rx));
+            ny = Math.max(54, Math.min(92, z.cy + (Math.random() * 2 - 1) * z.ry));
+          }
+          if (isSpotFree(nx, ny, a)) return [nx, ny];
+        }
+        return [a.x, a.y];
+      }
 
       let speakerTurn = 0;
       setInterval(() => {
@@ -955,23 +995,35 @@
           } else if (a.wait > 0) {
             a.wait--;
             if (a.wait === 1) {
-              a.tx = 12 + Math.random() * 76;
-              a.ty = isHall ? (68 + Math.random() * 25) : (72 + Math.random() * 22);
+              const [nx, ny] = pickRoamTarget(a);
+              a.tx = nx; a.ty = ny;
               a.lineIdx = (a.lineIdx + 1) % a.m.lines.length;
               a.el.querySelector('.toy-speech').textContent = a.m.lines[a.lineIdx];
             }
           }
-          const dx = a.tx - a.x, dy = a.ty - a.y;
+          let dx = a.tx - a.x, dy = a.ty - a.y;
           const dist = Math.hypot(dx, dy);
+          if (!(isHall && gatherMode)) {
+            actors.forEach(other => {
+              if (other === a) return;
+              const ox = a.x - other.x, oy = a.y - other.y;
+              const sep = Math.hypot(ox / 11, oy / 8.5);
+              if (sep > 0 && sep < 1) {
+                dx += (ox / sep) * 0.25;
+                dy += (oy / sep) * 0.25;
+              }
+            });
+          }
+          const stepDist = Math.hypot(dx, dy);
           if (dist > 0.6) {
-            a.x += (dx / dist) * 0.42;
-            a.y += (dy / dist) * 0.42;
+            a.x = Math.max(8, Math.min(92, a.x + (dx / (stepDist || 1)) * 0.36));
+            a.y = Math.max(54, Math.min(93, a.y + (dy / (stepDist || 1)) * 0.36));
             a.el.classList.add('walking');
           } else {
             a.el.classList.remove('walking');
-            if (a.wait === 0) a.wait = 50 + Math.floor(Math.random() * 75);
+            if (a.wait === 0) a.wait = 55 + Math.floor(Math.random() * 75);
           }
-          const scale = (0.84 + ((a.y - 68) / 30) * 0.24).toFixed(2);
+          const scale = (0.70 + ((a.y - 54) / 39) * 0.28).toFixed(2);
           a.el.style.left = a.x + '%';
           a.el.style.top = a.y + '%';
           a.el.style.zIndex = Math.round(a.y);
