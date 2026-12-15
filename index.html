@@ -140,14 +140,14 @@
       position: relative;
       width: 100%;
       height: 400px;
-      background: url('room-bg.jpg?v=29') center bottom / cover no-repeat;
+      background: url('room-bg.jpg?v=30') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
     .andy-stage.hall-stage {
       height: 450px;
-      background: url('hall-bg.jpg?v=29') center bottom / cover no-repeat;
+      background: url('hall-bg.jpg?v=30') center bottom / cover no-repeat;
     }
 
     .wood-floor-lines { display: none; }
@@ -384,6 +384,30 @@
     .feed-page-btn { display: none; width: 100%; justify-content: center; margin-top: 2px; }
     .feed-page-btn.show { display: inline-flex; }
 
+    /* ===== v30 · '더보기/접기' 버튼 가로 중앙정렬 · 클릭(터치) 영역 확대 =====
+       글자 주변 알약만 눌리던 것을 카드 폭 전체 버튼으로 바꿔,
+       버튼 영역 어디를 눌러도 열리고 닫히게 한다. */
+    .feed-more {
+      align-self: stretch; width: 100%; display: flex;
+      align-items: center; justify-content: center;
+      min-height: 42px; margin-top: 4px; padding: 9px 16px;
+      font-size: 12.5px; line-height: 1.25; text-align: center;
+      border-radius: 12px; touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .feed-more:active { background: #e0e7ff; border-color: #818cf8; transform: translateY(1px); }
+    .feed-more:focus-visible, .feed-page-btn:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+    .feed-page-btn {
+      width: 100%; min-height: 42px; padding: 10px 16px; margin-top: 4px;
+      justify-content: center; align-items: center; text-align: center;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .feed-page-btn.show { display: flex; }
+    @media (max-width: 640px) {
+      .feed-more { min-height: 46px; font-size: 13px; }
+      .feed-page-btn { min-height: 46px; font-size: 13px; }
+    }
+
     /* ===== v27 · 검색 필터 · 업로드 진행률 ===== */
     .feed-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ff-chip {
@@ -596,7 +620,7 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png?v=29" alt="우디 네이버대장" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=30" alt="우디 네이버대장" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -604,7 +628,7 @@
         </div>
         <div class="topbar-actions">
           <span class="pill-live"><span class="dot-pulse"></span> 8/8 온라인</span>
-          <span class="pill-live" title="오피스 버전">v29 · 7줄 접기 · 이전 글 더보기</span>
+          <span class="pill-live" title="오피스 버전">v30 · 더보기 버튼 클릭영역 확대</span>
           <button class="btn-3d" onclick="refreshSync()">🔄 새로고침</button>
           <button class="btn-3d" onclick="openInviteModal()">🔑 멤버별 접속 안내</button>
           <button class="btn-3d btn-gold" id="bossModeBtn" onclick="toggleBossMode()">👑 대장님 모드 ON</button>
@@ -1945,7 +1969,7 @@
     }
 
     /* ===================== v23 · 로그인 잠금 + 암호문 복호화 ===================== */
-    const SECURE_URL = 'secure.json?v=29';
+    const SECURE_URL = 'secure.json?v=30';
     const SESSION_KEY = 'dm_session_v1';
     const SESSION_DAYS = 30;
     const AAD_PREFIX = 'drmuseum-office|v1|';
