@@ -2045,6 +2045,14 @@
       if (ls) ls.remove();
       const out = document.getElementById('logoutBtn');
       if (out) out.style.display = 'inline-flex';
+      /* v29: 잠금 화면이 걷혀야 높이를 잴 수 있다 — 저장된 세션으로 바로 열 때도 7줄 접기를 맞춘다 */
+      const reclamp = () => {
+        applyFeedClamp(document.getElementById('feedListLobby'));
+        applyFeedClamp(document.getElementById('feedListFull'));
+      };
+      reclamp();
+      requestAnimationFrame(reclamp);
+      setTimeout(reclamp, 300);
     }
 
     function logoutOffice() {
