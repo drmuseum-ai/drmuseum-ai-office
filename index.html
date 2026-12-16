@@ -140,14 +140,14 @@
       position: relative;
       width: 100%;
       height: 400px;
-      background: url('room-bg.jpg?v=30') center bottom / cover no-repeat;
+      background: url('room-bg.jpg?v=32') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
     .andy-stage.hall-stage {
       height: 450px;
-      background: url('hall-bg.jpg?v=30') center bottom / cover no-repeat;
+      background: url('hall-bg.jpg?v=32') center bottom / cover no-repeat;
     }
 
     .wood-floor-lines { display: none; }
@@ -596,7 +596,7 @@
     <div class="gdrop-card">
       <div class="gdrop-ico">📥</div>
       <div class="gdrop-title">여기에 놓으면 바로 첨부돼요</div>
-      <div class="gdrop-sub">파일·폴더 여러 개 한 번에(최대 20개) · 파일당 100MB</div>
+      <div class="gdrop-sub">파일·폴더 여러 개 한 번에(최대 20개) · 파일당 100MB(50MB 이하 영구 보관)</div>
       <div class="gdrop-where" data-drop-where>🏛️ 대회의장</div>
     </div>
   </div>
@@ -622,7 +622,7 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png?v=30" alt="우디 네이버대장" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=32" alt="우디 네이버대장" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -692,7 +692,7 @@
             <div class="drop-overlay" aria-hidden="true">
               <div class="drop-ico">📥</div>
               <div class="drop-title">여기에 파일이나 폴더를 놓으세요</div>
-              <div class="drop-sub">여러 개 한 번에(최대 20개) · 파일당 100MB · 2MB 넘으면 외부 링크로 공유</div>
+              <div class="drop-sub">여러 개 한 번에(최대 20개) · 파일당 100MB · 50MB 이하 영구 보관(Supabase Storage)</div>
             </div>
             <div class="feed-search" role="search" aria-label="대회의장 메시지 검색">
               <span class="fs-ico" aria-hidden="true">🔍</span>
@@ -754,7 +754,7 @@
                 <button class="btn-3d" title="폴더째 첨부 (폴더 안 파일을 모아 최대 20개)" onclick="document.getElementById('dirInputLobby').click()">📁</button>
                 <button class="btn-3d btn-blue" id="sendBtnLobby" onclick="addHallMessage('Lobby')">전송</button>
               </div>
-              <div class="attach-hint">📎 파일당 100MB까지(한 번에 20개) · 2MB 이하=공용 서버 3시간 보관 / 2MB 초과=외부 임시 링크로 공유 · 폴더째 끌어다 놓아도 됩니다</div>
+              <div class="attach-hint">📎 파일당 100MB까지(한 번에 20개) · 50MB 이하=영구 보관(Supabase Storage) / 50MB 초과=외부 임시 링크로 공유 · 폴더째 끌어다 놓아도 됩니다</div>
             </div>
           </div>
 
@@ -812,7 +812,7 @@
             <div class="drop-overlay" aria-hidden="true">
               <div class="drop-ico">📥</div>
               <div class="drop-title">여기에 파일이나 폴더를 놓으세요</div>
-              <div class="drop-sub">여러 개 한 번에(최대 20개) · 파일당 100MB · 2MB 넘으면 외부 링크로 공유</div>
+              <div class="drop-sub">여러 개 한 번에(최대 20개) · 파일당 100MB · 50MB 이하 영구 보관(Supabase Storage)</div>
             </div>
             <div class="composer-box">
               <div class="photo-preview-bar" id="previewBarFull">
@@ -845,7 +845,7 @@
                 <button class="btn-3d" title="폴더째 첨부 (폴더 안 파일을 모아 최대 20개)" onclick="document.getElementById('dirInputFull').click()">📁</button>
                 <button class="btn-3d btn-blue" id="sendBtnFull" onclick="addHallMessage('Full')">전송</button>
               </div>
-              <div class="attach-hint">📎 파일당 100MB까지(한 번에 20개) · 2MB 이하=공용 서버 3시간 보관 / 2MB 초과=외부 임시 링크로 공유 · 폴더째 끌어다 놓아도 됩니다</div>
+              <div class="attach-hint">📎 파일당 100MB까지(한 번에 20개) · 50MB 이하=영구 보관(Supabase Storage) / 50MB 초과=외부 임시 링크로 공유 · 폴더째 끌어다 놓아도 됩니다</div>
             </div>
             <div class="mention-chips">
               <button class="mention-chip all-chip" onclick="insertMention('@all ', 'msgInputFull')">@all 전체</button>
@@ -915,11 +915,16 @@
     let bossMode = true;
     let pendingFiles = { Lobby: [], Full: [] }; // v25: 파일 여러 개를 큐로 담는다
     /* ===== v27 · 업로드 용량·동시 업로드 ===== */
-    const MAX_FILE_BYTES = 100 * 1024 * 1024; // 파일당 100MB까지(사용자 요청). 2MB 초과분은 외부 임시 저장소 경유
-    const NTFY_MAX_BYTES = 2000000;           // ntfy.sh 무료 첨부 한도 실측값 2MiB(2,097,152B) → 여유 2,000,000B
+    const MAX_FILE_BYTES = 100 * 1024 * 1024; // 파일당 100MB까지(사용자 요청). 50MB 초과분은 외부 임시 저장소 경유
+    const NTFY_MAX_BYTES = 2000000;           // (예전 호환용) ntfy.sh 무료 첨부 한도 실측값 2MiB — v32부터 새 파일은 Supabase Storage로 올린다
+    /* v32: 대회의장 파일 영구 보관 — Supabase Storage hall-files 버킷. anon public key만 쓴다(service_role 절대 금지) */
+    const SUPABASE_URL = 'https://xbskykdjnlfnwvznzogj.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhic2t5a2Rqbmxmbnd2em56b2dqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTU5OTAsImV4cCI6MjExMjk3MTk5MH0.ZAR3ndkd3XPheXFI_6mffinIBpRfVNZJDQMZ-nWsT-Y';
+    const SUPABASE_BUCKET = 'hall-files';
+    const SUPABASE_MAX_BYTES = 50 * 1024 * 1024; // Supabase Free 파일당 50MB 한도(버킷 제한과 동일)
     const MAX_FILES_PER_SEND = 20;            // 한 번에 첨부·전송할 수 있는 파일 수
     const UPLOAD_CONCURRENCY = 3;             // 동시에 올리는 파일 수
-    const EXT_UPLOAD_ENABLED = true;          // 2MB 초과 파일을 외부 임시 저장소(gofile.io → tmpfiles.org)로 올릴지
+    const EXT_UPLOAD_ENABLED = true;          // 50MB 초과 파일을 외부 임시 저장소(gofile.io → tmpfiles.org)로 올릴지
     const uploadState = { Lobby: {}, Full: {} }; // fileKey → { status, pct, note }
     const uploadBusy = { Lobby: false, Full: false };
     let feed = [], checks = [], threads = {};
@@ -1159,7 +1164,7 @@
         const isImg = isImageFile(f);
         const key = fileKeyOf(f);
         const st = (uploadState[scope] || {})[key] || {};
-        const via = f.size > NTFY_MAX_BYTES ? '☁️ 외부 임시 링크(링크 공유)' : '공용 서버 3시간 보관';
+        const via = f.size > SUPABASE_MAX_BYTES ? '☁️ 외부 임시 링크(링크 공유)' : '💾 영구 보관 (Supabase Storage)';
         const thumb = isImg
           ? `<img class="preview-thumb" data-idx="${i}" alt="${escHtml(f.name)}" />`
           : `<div class="preview-ico">${fileIcon(f.name)}</div>`;
@@ -1426,6 +1431,33 @@
         'Message': asciiJSON(payload)
       }, onProgress);
     }
+    /* v32: Supabase Storage 영구 보관 — 파일 이름은 ASCII 안전 키로 바꿔 올리고, 원래 이름은 대회의장 메타데이터에 남긴다 */
+    function storageSafeName(name) {
+      const dot = String(name).lastIndexOf('.');
+      const ext = dot > -1 ? String(name).slice(dot).replace(/[^.\w]/g, '').slice(0, 12) : '';
+      const base = (dot > -1 ? String(name).slice(0, dot) : String(name))
+        .replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'file';
+      return base + ext;
+    }
+    async function uploadToSupabase(file, onProgress) {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new Error('영구 보관 저장소 설정이 없습니다');
+      const d = new Date();
+      const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const rand = Math.random().toString(36).slice(2, 8);
+      const path = day + '/' + Date.now() + '-' + rand + '-' + storageSafeName(file.name);
+      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+      const uploadUrl = SUPABASE_URL + '/storage/v1/object/' + SUPABASE_BUCKET + '/' + encodedPath;
+      const res = await xhrUpload(uploadUrl, 'POST', file, {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': file.type || 'application/octet-stream',
+        'cache-control': 'max-age=31536000',
+        'x-upsert': 'false'
+      }, onProgress);
+      if (!res || !res.Key) throw new Error('영구 보관 저장소 응답이 비었습니다');
+      const publicUrl = SUPABASE_URL + '/storage/v1/object/public/' + SUPABASE_BUCKET + '/' + encodedPath;
+      return { url: publicUrl, path: path, name: file.name, size: file.size, type: file.type || '', via: 'supabase', retention: '영구 보관 (Supabase Storage)' };
+    }
     /* v27: 2MB 초과 파일은 외부 임시 저장소에 올리고 링크를 대회의장에 공유한다 (gofile.io → tmpfiles.org) */
     async function uploadExternal(file, onProgress) {
       // 1순위 gofile.io — 계정 불필요, 파일당 크기 제한 없음, 10일 미다운로드 시 삭제
@@ -1543,7 +1575,7 @@
         };
         updateProgress();
 
-        /* v27: 파일 하나를 올린다 — 2MB 이하는 ntfy.sh 직접, 넘으면 외부 임시 저장소 경유 */
+        /* v32: 파일 하나를 올린다 — 50MB 이하는 Supabase Storage(영구 보관), 넘으면 예전처럼 외부 임시 저장소 경유 */
         const runOne = async (file) => {
           const key = fileKeyOf(file);
           const caption = file === files[0] ? text : '';
@@ -1551,24 +1583,26 @@
           setFileState(scope, key, 'uploading', 0);
           try {
             let postedId = null;
-            if (file.size <= NTFY_MAX_BYTES) {
-              const res = await pushSharedFile(file, author, tag, caption, onPct);
-              const att = (res && res.attachment) || {};
+            if (file.size <= SUPABASE_MAX_BYTES) {
+              const stored = await uploadToSupabase(file, onPct);
+              const msgText = caption || '📎 ' + file.name + ' 파일을 공유했습니다.';
+              const res = await pushSharedMsg(author, tag, msgText, {
+                file: { url: stored.url, name: file.name, size: file.size, type: file.type || '', via: 'supabase', retention: '영구 보관 (Supabase Storage)' }
+              });
               postedId = res && res.id;
-              const fileMeta = { url: att.url || '', name: file.name, size: att.size || file.size, type: att.type || file.type, expires: att.expires || 0, via: 'ntfy' };
+              if (!postedId) throw new Error('대회의장 게시 실패 · 파일 주소: ' + stored.url);
               // 이미 SSE 실시간 수신으로 들어온 경우 중복해서 넣지 않는다
               const alreadyIn = feed.some(x => (postedId && x.ntfyId === postedId) ||
-                (x.author === author && x.file && x.file.name === file.name && (x.text || '') === (caption || '')));
+                (x.author === author && x.file && x.file.name === file.name && (x.text || '') === (msgText || '')));
               if (!alreadyIn) {
                 feed.unshift({
-                  id: postedId || Date.now(), ntfyId: postedId, ts: Date.now() / 1000,
-                  tag, author, time: nowHM(),
-                  text: caption || '📎 ' + file.name + ' 파일을 공유했습니다.',
-                  photo: '', file: fileMeta
+                  id: postedId, ntfyId: postedId, ts: Date.now() / 1000,
+                  tag, author, time: nowHM(), text: msgText, photo: '',
+                  file: { url: stored.url, name: file.name, size: file.size, type: file.type || '', expires: 0, via: 'supabase', retention: '영구 보관 (Supabase Storage)' }
                 });
               }
             } else {
-              if (!EXT_UPLOAD_ENABLED) throw new Error('2MB가 넘는 파일은 지금은 올릴 수 없어요');
+              if (!EXT_UPLOAD_ENABLED) throw new Error('50MB가 넘는 파일은 지금은 올릴 수 없어요');
               const ext = await uploadExternal(file, onPct);
               const msgText = caption || '📎 ' + file.name + ' 파일을 공유했습니다.';
               const res = await pushSharedMsg(author, tag, msgText, {
@@ -1642,6 +1676,17 @@
       if (item.photo) return `<img class="feed-photo" src="${item.photo}" onclick="zoomPhoto(this.src)" />`;
       const f = item.file;
       if (!f || !f.url) return '';
+      // v32: Supabase Storage 영구 보관 파일 — 이미지는 바로 미리보기, 그 외는 다운로드 칩
+      const isSupabase = f.via === 'supabase';
+      if (isSupabase) {
+        const dl = f.url + (f.url.indexOf('?') === -1 ? '?' : '&') + 'download=' + encodeURIComponent(f.name || 'file');
+        if (isImageFile({ type: f.type || '', name: f.name || '' })) {
+          return `<img class="feed-photo" src="${escHtml(f.url)}" alt="${escHtml(f.name)}" onclick="zoomPhoto(this.src)" />
+          <div class="file-meta" style="margin-top:3px;">🖼️ ${hl(f.name, q)} · ${humanSize(f.size)} · 💾 영구 보관 · <a href="${escHtml(dl)}" target="_blank" rel="noopener" style="color:#1d4ed8;font-weight:800;">다운로드</a></div>`;
+        }
+        const label = `<span class="file-ico">${fileIcon(f.name)}</span><span>${hl(f.name, q)}<span class="file-meta">${humanSize(f.size)} · 💾 영구 보관 (Supabase Storage) · 다운로드</span></span>`;
+        return `<a class="file-chip ext" href="${escHtml(dl)}" target="_blank" rel="noopener">${label}</a>`;
+      }
       // v27: 2MB 초과 파일은 외부 임시 저장소 링크(청록 칩)로 보여 준다
       const isExt = (f.via && f.via !== 'ntfy') || !/^https?:\/\/([^/]*\.)?ntfy\.sh\//i.test(String(f.url));
       const expired = f.expires && (Date.now() / 1000 > f.expires);
@@ -2021,7 +2066,7 @@
     }
 
     /* ===================== v23 · 로그인 잠금 + 암호문 복호화 ===================== */
-    const SECURE_URL = 'secure.json?v=30';
+    const SECURE_URL = 'secure.json?v=32';
     const SESSION_KEY = 'dm_session_v1';
     const SESSION_DAYS = 30;
     const AAD_PREFIX = 'drmuseum-office|v1|';
