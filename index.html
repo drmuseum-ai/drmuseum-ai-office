@@ -140,14 +140,14 @@
       position: relative;
       width: 100%;
       height: 400px;
-      background: url('room-bg.jpg?v=32') center bottom / cover no-repeat;
+      background: url('room-bg.jpg?v=33') center bottom / cover no-repeat;
       overflow: hidden;
       transition: height 0.25s ease;
     }
     .andy-stage.collapsed { height: 0; }
     .andy-stage.hall-stage {
       height: 450px;
-      background: url('hall-bg.jpg?v=32') center bottom / cover no-repeat;
+      background: url('hall-bg.jpg?v=33') center bottom / cover no-repeat;
     }
 
     .wood-floor-lines { display: none; }
@@ -622,7 +622,7 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand" onclick="goRoute('lobby')">
-          <div class="brand-avatar"><img src="woody.png?v=32" alt="우디 네이버대장" /></div>
+          <div class="brand-avatar"><img src="woody.png?v=33" alt="우디 네이버대장" /></div>
           <div>
             <h1>🧸 닥터뮤지엄 AI 오피스 ☁️🚀</h1>
             <p>닥터뮤지엄 × @myujieomkupang4 연합 · 대장님 지휘 데스크</p>
@@ -630,7 +630,7 @@
         </div>
         <div class="topbar-actions">
           <span class="pill-live"><span class="dot-pulse"></span> 8/8 온라인</span>
-          <span class="pill-live" title="오피스 버전">v32 · 대회의장 파일 영구 보관(Supabase Storage)</span>
+          <span class="pill-live" title="오피스 버전">v33 · 대회의장 업로드·게시 복구(Supabase 중계)</span>
           <button class="btn-3d" onclick="refreshSync()">🔄 새로고침</button>
           <button class="btn-3d" onclick="openInviteModal()">🔑 멤버별 접속 안내</button>
           <button class="btn-3d btn-gold" id="bossModeBtn" onclick="toggleBossMode()">👑 대장님 모드 ON</button>
@@ -922,6 +922,8 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhic2t5a2Rqbmxmbnd2em56b2dqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTU5OTAsImV4cCI6MjExMjk3MTk5MH0.ZAR3ndkd3XPheXFI_6mffinIBpRfVNZJDQMZ-nWsT-Y';
     const SUPABASE_BUCKET = 'hall-files';
     const SUPABASE_MAX_BYTES = 50 * 1024 * 1024; // Supabase Free 파일당 50MB 한도(버킷 제한과 동일)
+    /* v33: 대회의장 게시 중계 — ntfy.sh 로드밸런서(ntlb)가 브라우저(Origin 헤더) POST를 403으로 막아서, Supabase Edge Function(ntfy-relay)이 서버 측에서 Origin 없이 대신 POST한다. anon key만 쓴다 */
+    const NTFY_RELAY_URL = 'https://xbskykdjnlfnwvznzogj.supabase.co/functions/v1/ntfy-relay';
     const MAX_FILES_PER_SEND = 20;            // 한 번에 첨부·전송할 수 있는 파일 수
     const UPLOAD_CONCURRENCY = 3;             // 동시에 올리는 파일 수
     const EXT_UPLOAD_ENABLED = true;          // 50MB 초과 파일을 외부 임시 저장소(gofile.io → tmpfiles.org)로 올릴지
@@ -1374,11 +1376,34 @@
 
     async function pushSharedMsg(author, tag, text, extra) {
       if (!SHARED_TOPIC) return null;
+      const payload = Object.assign({ sender: author, tag, text }, extra || {});
+      const body = JSON.stringify(payload);
+      /* v33: 1순위 — Supabase Edge Function(ntfy-relay) 중계. 서버 측에서 Origin 없이 ntfy.sh로 POST하고 ntfy 응답(id 포함)을 돌려준다 */
+      if (NTFY_RELAY_URL && SUPABASE_ANON_KEY) {
+        try {
+          const relay = await fetch(NTFY_RELAY_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+            },
+            body
+          });
+          if (relay.ok) {
+            const data = await relay.json().catch(() => null);
+            if (data && data.id) return data;
+            console.warn('[feed] 중계 응답에 id가 없어 직접 전송으로 재시도', data);
+          } else {
+            console.warn('[feed] 중계 실패 HTTP ' + relay.status + ' → 직접 전송 시도');
+          }
+        } catch (e) { console.warn('[feed] 중계 오류 → 직접 전송 시도', e); }
+      }
+      /* 예전 경로(ntfy.sh 직접 POST) — 다른 피클·옛 배포 호환용. 브라우저 Origin POST는 ntfy.sh가 403으로 막는다 */
       try {
-        const payload = Object.assign({ sender: author, tag, text }, extra || {});
         const res = await fetch(SHARED_TOPIC, {
           method: 'POST',
-          body: JSON.stringify(payload)
+          body
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return await res.json().catch(() => null);
@@ -2066,7 +2091,7 @@
     }
 
     /* ===================== v23 · 로그인 잠금 + 암호문 복호화 ===================== */
-    const SECURE_URL = 'secure.json?v=32';
+    const SECURE_URL = 'secure.json?v=33';
     const SESSION_KEY = 'dm_session_v1';
     const SESSION_DAYS = 30;
     const AAD_PREFIX = 'drmuseum-office|v1|';
